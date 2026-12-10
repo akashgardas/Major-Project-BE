@@ -1,6 +1,12 @@
 import re
 from typing import Optional
 from pydantic import BaseModel, EmailStr, Field, field_validator
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict
+from typing import Any
+from uuid import UUID
+from pydantic import Field
+
 
 class RegisterRequest(BaseModel):
     name: str = Field(min_length=2, max_length=120)
@@ -74,3 +80,83 @@ class ErrorDetail(BaseModel):
 
 class ErrorResponse(BaseModel):
     error: ErrorDetail
+
+
+
+class StudyDocumentResponse(BaseModel):
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    filename: str
+    file_type: str
+    file_size: int
+    chunk_count: int
+    status: str
+    created_at: datetime
+
+
+class DocumentUploadError(BaseModel):
+    filename: str
+    error: str
+
+
+class DocumentUploadResponse(BaseModel):
+    message: str
+    documents: list[StudyDocumentResponse]
+    errors: list[DocumentUploadError]
+
+
+class TutorChatRequest(BaseModel):
+
+    conversation_id: UUID
+
+    question: str = Field(
+        min_length=1,
+        max_length=2000
+    )
+
+
+class TutorChatResponse(BaseModel):
+
+    conversation_id: str
+    document_ids: list[str]
+    question: str
+    answer: str
+    sources: list[dict[str, Any]]
+
+
+class ConversationCreateRequest(BaseModel):
+
+    document_ids: list[UUID] = Field(
+        min_length=1,
+        max_length=5
+    )
+
+    title: str = Field(
+        default="New Conversation",
+        max_length=255
+    )
+
+
+class ConversationResponse(BaseModel):
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    title: str
+    document_ids: list[str]
+    created_at: datetime
+    updated_at: datetime
+
+
+class TutorMessageResponse(BaseModel):
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    conversation_id: str
+    role: str
+    content: str
+    sources: list[dict[str, Any]]
+    created_at: datetime

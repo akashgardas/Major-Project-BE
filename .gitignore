@@ -1,17 +1,36 @@
-﻿# Backend
-Backend/.env
-Backend/venv/
-Backend/__pycache__/
-Backend/*.pyc
+﻿# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
 
-# Frontend
-Frontend/.env
-Frontend/node_modules/
-Frontend/dist/
+# Virtual environments
+venv/
+.venv/
+env/
 
 # Python
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Uploaded documents and vector indexes
+storage/
+
+# Evaluation outputs
+**/evaluation/results.csv
+
+# Frontend
+node_modules/
+dist/
 
 # IDE
 .vscode/
