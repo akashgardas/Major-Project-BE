@@ -10,3 +10,28 @@ authlib
 httpx
 email-validator
 pytest
+
+# LLM integration
+langchain
+langchain-core
+langchain-community
+langchain-google-genai
+python-dotenv
+
+# Document processing
+pymupdf
+python-docx
+python-pptx
+openpyxl
+
+# Embeddings and retrieval
+langchain-huggingface
+langchain-text-splitters
+sentence-transformers
+torch
+numpy
+faiss-cpu
+rank-bm25
+
+# File uploads
+python-multipart
