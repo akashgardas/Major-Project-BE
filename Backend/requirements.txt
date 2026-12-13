@@ -10,6 +10,7 @@ authlib
 httpx
 email-validator
 pytest
+tzdata; platform_system == "Windows"
 
 # LLM integration
 langchain
