@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, DateTime, Boolean, ForeignKey, UniqueConstraint
+from sqlalchemy import CheckConstraint, Column, DateTime, Boolean, Float, ForeignKey, String, UniqueConstraint
 from app.core.database import Base
 from uuid import uuid4
 from sqlalchemy import Integer
@@ -171,3 +171,54 @@ class TutorMessage(Base):
         default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
+
+
+class Assessment(Base):
+    __tablename__ = "assessments"
+
+    id = Column(String(50), primary_key=True, default=lambda: str(uuid4()))
+    student_id = Column(String(50), ForeignKey("students.id", ondelete="CASCADE"), nullable=False, index=True)
+    topic = Column(String(300), nullable=False)
+    difficulty = Column(String(20), nullable=False)
+    question_count = Column(Integer, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class AssessmentQuestion(Base):
+    __tablename__ = "assessment_questions"
+    __table_args__ = (
+        UniqueConstraint("assessment_id", "position", name="uq_assessment_question_position"),
+        CheckConstraint("correct_option BETWEEN 0 AND 3", name="ck_assessment_correct_option"),
+    )
+
+    id = Column(String(50), primary_key=True, default=lambda: str(uuid4()))
+    assessment_id = Column(String(50), ForeignKey("assessments.id", ondelete="CASCADE"), nullable=False)
+    position = Column(Integer, nullable=False)
+    question_text = Column(Text, nullable=False)
+    options = Column(JSON, nullable=False)
+    correct_option = Column(Integer, nullable=False)
+    explanation = Column(Text, nullable=False)
+    subtopic = Column(String(200), nullable=False)
+    difficulty = Column(String(20), nullable=False)
+
+
+class AssessmentResult(Base):
+    __tablename__ = "assessment_results"
+
+    assessment_id = Column(String(50), ForeignKey("assessments.id", ondelete="CASCADE"), primary_key=True)
+    correct_count = Column(Integer, nullable=False)
+    accuracy = Column(Float, nullable=False)
+    subtopic_accuracy = Column(JSON, nullable=False)
+    revision_recommendations = Column(JSON, nullable=False)
+    submitted_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class AssessmentAnswer(Base):
+    __tablename__ = "assessment_answers"
+    __table_args__ = (
+        CheckConstraint("selected_option BETWEEN 0 AND 3", name="ck_assessment_selected_option"),
+    )
+
+    assessment_id = Column(String(50), ForeignKey("assessment_results.assessment_id", ondelete="CASCADE"), primary_key=True)
+    question_id = Column(String(50), ForeignKey("assessment_questions.id", ondelete="CASCADE"), primary_key=True)
+    selected_option = Column(Integer, nullable=False)

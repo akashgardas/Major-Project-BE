@@ -5,7 +5,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.assessments import router as assessments_router
 from app.api.auth import router as auth_router
+from app.api.daily_quizzes import router as daily_quizzes_router
 from app.api.health import router as health_router
 from app.core.config import settings
 from app.core.database import Base, engine
@@ -106,6 +108,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(tutor_router, prefix="/api/v1")
+app.include_router(assessments_router, prefix="/api/v1")
+app.include_router(daily_quizzes_router, prefix="/api/v1")
 
 @app.get("/")
 def root():
