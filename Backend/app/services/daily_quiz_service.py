@@ -1,10 +1,10 @@
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from typing import cast
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import Row, select
 from sqlalchemy.orm import Session
 
 from app.daily_quiz_models import (
@@ -144,7 +144,10 @@ def streaks(days: list[date], anchor: date, *, grace: bool) -> tuple[int, int]:
 
 
 def challenge_response(db: Session, challenge: DailyQuizChallenge, now: datetime) -> ChallengeResponse:
-    days = submitted_days(db, challenge.id)
+    return challenge_progress(challenge, now, submitted_days(db, challenge.id))
+
+
+def challenge_progress(challenge: DailyQuizChallenge, now: datetime, days: Sequence[Row]) -> ChallengeResponse:
     completed = len(days)
     today = local_date(now, challenge.timezone)
     anchor = challenge.ends_on if challenge.status == "expired" else challenge.closed_on or today

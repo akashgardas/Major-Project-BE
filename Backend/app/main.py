@@ -7,10 +7,13 @@ from fastapi.responses import JSONResponse
 
 from app.api.assessments import router as assessments_router
 from app.api.auth import router as auth_router
+from app.api.dashboard import router as dashboard_router
 from app.api.daily_quizzes import router as daily_quizzes_router
 from app.api.health import router as health_router
+from app.api.students import router as students_router, update_student_profile
 from app.core.config import settings
 from app.core.database import Base, engine
+from app.core.profile_migration import migrate_student_profile
 import app.models  # ensure models are registered
 from app.api.tutor import router as tutor_router
 
@@ -19,6 +22,7 @@ from app.api.tutor import router as tutor_router
 async def lifespan(app: FastAPI):
     # Initialize database tables on startup
     Base.metadata.create_all(bind=engine)
+    migrate_student_profile(engine)
     yield
 
 
@@ -87,6 +91,9 @@ from fastapi.encoders import jsonable_encoder
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     errors = exc.errors()
+    if request.scope.get("endpoint") is update_student_profile:
+        # Rejected extra fields may contain credentials or other private values.
+        errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in errors]
     first_msg = errors[0].get("msg", "Validation error") if errors else "Validation error"
     field = errors[0].get("loc", ["unknown"])[-1] if errors else "field"
 
@@ -110,6 +117,8 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(tutor_router, prefix="/api/v1")
 app.include_router(assessments_router, prefix="/api/v1")
 app.include_router(daily_quizzes_router, prefix="/api/v1")
+app.include_router(students_router, prefix="/api/v1")
+app.include_router(dashboard_router, prefix="/api/v1")
 
 @app.get("/")
 def root():

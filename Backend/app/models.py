@@ -14,6 +14,11 @@ class Student(Base):
     email = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    educational_level = Column(String(120), nullable=True)
+    interests = Column(JSON(none_as_null=True), nullable=True)
+    learning_goals = Column(Text, nullable=True)
+    preferred_difficulty = Column(String(20), nullable=True)
+    daily_learning_target = Column(Integer, nullable=True)
 
 class OAuthAccount(Base):
     __tablename__ = "oauth_accounts"
