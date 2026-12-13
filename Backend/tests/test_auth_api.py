@@ -1,14 +1,27 @@
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 from app.main import app
-from app.core.database import Base, engine, SessionLocal
+from app.core.database import Base, get_db
 from app.models import Student, PasswordResetToken
 
 @pytest.fixture(scope="session", autouse=True)
-def setup_database():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    yield
+def test_engine(tmp_path_factory):
+    path = (tmp_path_factory.mktemp("auth") / "auth.db").as_posix()
+    engine = create_engine(f"sqlite:///{path}")
+    Base.metadata.create_all(engine)
+
+    def test_session():
+        with Session(engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = test_session
+    try:
+        yield engine
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        engine.dispose()
 
 @pytest.fixture
 def client():
@@ -101,16 +114,16 @@ def test_refresh_token_flow(client):
     assert ref_res.status_code == 200
     assert "access_token" in ref_res.json()
 
-def test_forgot_and_reset_password(client):
+def test_forgot_and_reset_password(client, test_engine):
     # Request forgot password
     fp_res = client.post("/api/v1/auth/forgot-password", json={"email": "alex@example.edu"})
     assert fp_res.status_code == 200
 
     # Retrieve reset token from database
-    db = SessionLocal()
-    student = db.query(Student).filter(Student.email == "alex@example.edu").first()
-    reset_entry = db.query(PasswordResetToken).filter(PasswordResetToken.student_id == student.id).first()
-    assert reset_entry is not None
+    with Session(test_engine) as db:
+        student = db.query(Student).filter(Student.email == "alex@example.edu").first()
+        reset_entry = db.query(PasswordResetToken).filter(PasswordResetToken.student_id == student.id).first()
+        assert reset_entry is not None
 
     # Invalid token
     bad_reset = client.post("/api/v1/auth/reset-password", json={
@@ -118,7 +131,6 @@ def test_forgot_and_reset_password(client):
         "new_password": "BrandNewPassword999!"
     })
     assert bad_reset.status_code == 400
-    db.close()
 
 def test_logout(client):
     login_res = client.post("/api/v1/auth/login", json={
