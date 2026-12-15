@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+from sqlalchemy import case, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import TutorConversation, TutorMessage
@@ -16,8 +17,8 @@ def create_conversation(
 
     document_ids = list(dict.fromkeys(document_ids))
 
-    if not 1 <= len(document_ids) <= 5:
-        raise ValueError("Select between 1 and 5 documents.")
+    if len(document_ids) > 5:
+        raise ValueError("Select up to 5 documents.")
 
     # Verify ownership and availability
     for document_id in document_ids:
@@ -90,51 +91,51 @@ def save_chat_exchange(
     answer: str,
     sources: list[dict]
 ):
-
-    conversation = get_conversation(
-        db,
-        student_id,
-        conversation_id
-    )
-
-    user_message = TutorMessage(
-        conversation_id=conversation_id,
-        role="user",
-        content=question,
-        sources=[],
-        created_at=datetime.now(timezone.utc)
-    )
-
-    db.add(user_message)
-    db.flush()
-
-    assistant_message = TutorMessage(
-        conversation_id=conversation_id,
-        role="assistant",
-        content=answer,
-        sources=sources,
-        created_at=datetime.now(timezone.utc)
-    )
-
-    # Generate initial conversation title
-    if conversation.title == "New Conversation":
-        conversation.title = question[:60]
-
-    conversation.updated_at = datetime.now(timezone.utc)
-
+    now = datetime.now(timezone.utc)
     try:
-        db.add_all([
-            user_message,
-            assistant_message
-        ])
-
+        # Acquire the write lock before reading the last position so concurrent
+        # exchanges cannot interleave. The update also checks conversation ownership.
+        updated = db.execute(
+            update(TutorConversation)
+            .where(TutorConversation.id == conversation_id, TutorConversation.student_id == student_id)
+            .values(
+                title=case((TutorConversation.title == "New Conversation", question[:60]),
+                           else_=TutorConversation.title),
+                updated_at=case((TutorConversation.updated_at < now, now), else_=TutorConversation.updated_at),
+            )
+            .execution_options(synchronize_session=False)
+        )
+        if updated.rowcount != 1:
+            raise LookupError("Conversation not found.")
+        last_position = db.scalar(
+            select(func.max(TutorMessage.position)).where(TutorMessage.conversation_id == conversation_id)
+        ) or 0
+        user_message = TutorMessage(
+            conversation_id=conversation_id, role="user", content=question, sources=[],
+            created_at=now, position=last_position + 1,
+        )
+        assistant_message = TutorMessage(
+            conversation_id=conversation_id, role="assistant", content=answer, sources=sources,
+            created_at=now, position=last_position + 2,
+        )
+        db.add_all([user_message, assistant_message])
         db.commit()
-
     except Exception:
         db.rollback()
         raise
 
     return user_message, assistant_message
+
+
+def _message_order(*, newest_first: bool = False):
+    # Legacy rows predate positioned exchanges. A role tie-break keeps a tied
+    # legacy prompt ahead of its reply when only one pair shares a timestamp.
+    legacy_role = case((TutorMessage.role == "user", 0), (TutorMessage.role == "assistant", 1), else_=2)
+    if newest_first:
+        return (TutorMessage.position.desc().nulls_last(), TutorMessage.created_at.desc(),
+                legacy_role.desc(), TutorMessage.id.desc())
+    return (TutorMessage.position.asc().nulls_first(), TutorMessage.created_at.asc(),
+            legacy_role.asc(), TutorMessage.id.asc())
 
 
 def get_conversation_messages(
@@ -154,10 +155,7 @@ def get_conversation_messages(
         .filter(
             TutorMessage.conversation_id == conversation_id
         )
-        .order_by(
-            TutorMessage.created_at.asc(),
-            TutorMessage.id.asc()
-        )
+        .order_by(*_message_order())
         .all()
     )
 
@@ -169,25 +167,20 @@ def get_recent_messages(
     limit: int = 10
 ):
 
-    get_conversation(
-        db,
-        student_id,
-        conversation_id
-    )
-
     messages = (
         db.query(TutorMessage)
+        .join(TutorConversation, TutorConversation.id == TutorMessage.conversation_id)
         .filter(
-            TutorMessage.conversation_id == conversation_id
+            TutorMessage.conversation_id == conversation_id,
+            TutorConversation.student_id == student_id,
         )
-        .order_by(
-            TutorMessage.created_at.desc(),
-            TutorMessage.id.desc()
-        )
+        .order_by(*_message_order(newest_first=True))
         .limit(limit)
         .all()
     )
 
+    if not messages:
+        get_conversation(db, student_id, conversation_id)
     return list(reversed(messages))
 
 

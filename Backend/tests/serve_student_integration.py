@@ -49,6 +49,7 @@ def run():
     from app.core.security import hash_password
     from app.models import StudyDocument
     from test_app_integration import gemini_response
+    from generation_fixtures import mock_text_generation
 
     with engine.begin() as connection:
         if inspect(connection).get_table_names():
@@ -69,7 +70,7 @@ def run():
     serial = count()
     provider = Mock()
 
-    def generate(prompt):
+    def generate(prompt, *, response_format="text"):
         response = gemini_response(prompt)
         if isinstance(prompt, list):
             return response
@@ -97,13 +98,20 @@ def run():
         current_time += timedelta(days=1)
         return {"date": current_time.date().isoformat()}
 
-    retrieved = SimpleNamespace(page_content="A variable represents an unknown value.", metadata={"page": 1})
+    def retrieved_for(retriever, *_args, **_kwargs):
+        return [SimpleNamespace(
+            page_content="A variable represents an unknown value.",
+            metadata={"page": 1, "document_id": retriever.document_id},
+        )]
+
     with ExitStack() as mocks, socket.socket() as listener:
-        mocks.enter_context(patch("app.services.llm_service.get_llm", return_value=provider))
-        mocks.enter_context(patch("app.services.rag_service.get_llm", return_value=provider))
+        mocks.enter_context(mock_text_generation(provider.invoke))
         mocks.enter_context(patch("app.services.rag_service.classify_query", return_value="semantic"))
-        mocks.enter_context(patch("app.services.rag_service.retrieve_context", return_value=[retrieved]))
-        mocks.enter_context(patch("app.api.tutor.get_multiple_document_retriever", return_value=Mock()))
+        mocks.enter_context(patch("app.services.rag_service.retrieve_context", side_effect=retrieved_for))
+        mocks.enter_context(patch(
+            "app.api.tutor.get_multiple_document_retriever",
+            side_effect=lambda _db, _student, ids: SimpleNamespace(document_id=ids[0]),
+        ))
         mocks.enter_context(patch("app.api.tutor.process_document", side_effect=persist_upload))
         mocks.enter_context(patch("app.services.daily_quiz_service.utc_now", side_effect=lambda: current_time))
         mocks.enter_context(patch("app.services.dashboard_service.utc_now", side_effect=lambda: current_time))

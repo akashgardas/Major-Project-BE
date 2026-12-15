@@ -1,6 +1,10 @@
 import json
 
-from app.services.llm_service import get_llm
+from app.orchestration.convergence import ConvergenceSafetyError, GenerationBudget
+from app.orchestration.evaluator import EvaluationContext
+from app.orchestration.tasks import TaskType
+from app.rosetta.handler import GenerationError
+from app.services.llm_service import generate_for_task
 from langchain_core.messages import (
     SystemMessage,
     HumanMessage
@@ -9,7 +13,9 @@ from langchain_core.messages import (
 
 def rewrite_query(
     question: str,
-    history: list[dict] | None = None
+    history: list[dict] | None = None,
+    *,
+    budget: GenerationBudget | None = None,
 ) -> str:
 
     system_prompt = """
@@ -35,14 +41,16 @@ def rewrite_query(
 
     try:
 
-        response = get_llm().invoke([
+        response = generate_for_task(TaskType.QUERY_REWRITE, [
             SystemMessage(content=system_prompt),
             HumanMessage(content=user_prompt)
-        ])
+        ], context=EvaluationContext(question=question), budget=budget)
 
         rewritten = response.text.strip()
 
         return rewritten or question
 
-    except Exception:
+    except ConvergenceSafetyError:
+        raise
+    except GenerationError:
         return question

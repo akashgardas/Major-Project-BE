@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.daily_quiz_models import (
     DailyQuiz, DailyQuizChallenge, DailyQuizNotification, DailyQuizScheduleInterval, DailyQuizSubmission,
 )
-from app.daily_quiz_schemas import ChallengeResponse, DailyQuizResult, DailyQuizSummary, ScheduleInterval
+from app.daily_quiz_schemas import ChallengeResponse, CreateChallengeRequest, DailyQuizResult, DailyQuizSummary, ScheduleInterval
 from app.models import Student
 from app.services.question_generation import Difficulty
 
@@ -107,6 +107,30 @@ def sync_active_challenge(db: Session, student_id: str, now: datetime) -> DailyQ
             notify(db, challenge, "final_day", today, "Today is the final day of your daily quiz challenge.", now)
     db.flush()
     return challenge
+
+
+class ActiveChallengeConflict(ValueError):
+    pass
+
+
+def store_challenge(
+    db: Session, student_id: str, payload: CreateChallengeRequest, now: datetime,
+) -> ChallengeResponse:
+    """Create a challenge within the caller's student transaction."""
+    if sync_active_challenge(db, student_id, now) is not None:
+        raise ActiveChallengeConflict("You already have an active challenge")
+    today = local_date(now, payload.timezone)
+    challenge = DailyQuizChallenge(
+        student_id=student_id, starts_on=today,
+        ends_on=today + timedelta(days=payload.duration_days - 1), **payload.model_dump(),
+    )
+    db.add(challenge)
+    db.flush()
+    db.add(DailyQuizScheduleInterval(
+        challenge_id=challenge.id, starts_on=challenge.starts_on, ends_on=challenge.ends_on,
+    ))
+    sync_active_challenge(db, student_id, now)
+    return challenge_response(db, challenge, now)
 
 
 def submitted_days(db: Session, challenge_id: str):

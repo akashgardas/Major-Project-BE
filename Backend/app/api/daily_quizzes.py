@@ -17,10 +17,12 @@ from app.daily_quiz_schemas import (
 )
 from app.models import Student
 from app.services.daily_quiz_service import (
-    DAY, adaptive_difficulty, as_utc, challenge_response, daily_quiz, legacy_schedule, local_date, notify,
+    DAY, ActiveChallengeConflict, as_utc, challenge_response, daily_quiz, legacy_schedule, local_date, notify,
     quiz_rows, quiz_summary, recorded_intervals, result_response, student_transaction, submitted_days,
-    sync_active_challenge,
+    store_challenge, sync_active_challenge,
 )
+from app.orchestration.tasks import TaskType
+from app.orchestration.student_state import StudentState
 from app.services.question_generation import QuestionGenerationError, generate_questions
 from app.services.question_scoring import ScoringQuestion, score_questions
 
@@ -56,20 +58,10 @@ def owned_quiz(db: Session, student_id: str, quiz_id: str):
 def create_challenge(payload: CreateChallengeRequest, student: CurrentStudent, db: Database):
     student_id = student.id
     with student_transaction(db, student_id) as now:
-        if sync_active_challenge(db, student_id, now) is not None:
-            raise HTTPException(status_code=409, detail="You already have an active challenge")
-        today = local_date(now, payload.timezone)
-        challenge = DailyQuizChallenge(
-            student_id=student_id, starts_on=today,
-            ends_on=today + timedelta(days=payload.duration_days - 1), **payload.model_dump(),
-        )
-        db.add(challenge)
-        db.flush()
-        db.add(DailyQuizScheduleInterval(
-            challenge_id=challenge.id, starts_on=challenge.starts_on, ends_on=challenge.ends_on,
-        ))
-        sync_active_challenge(db, student_id, now)
-        return challenge_response(db, challenge, now)
+        try:
+            return store_challenge(db, student_id, payload, now)
+        except ActiveChallengeConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from None
 
 
 @router.get("/challenges/active", response_model=ChallengeResponse | None)
@@ -163,6 +155,7 @@ def public_quiz(
 def get_today(student: CurrentStudent, db: Database, response: Response):
     response.headers["Cache-Control"] = "no-store"
     student_id = student.id
+    state = StudentState(db, student)
     with student_transaction(db, student_id) as now:
         challenge = sync_active_challenge(db, student_id, now)
         if challenge is not None:
@@ -172,19 +165,17 @@ def get_today(student: CurrentStudent, db: Database, response: Response):
             existing = daily_quiz(db, challenge.id, today)
             if existing is not None:
                 return public_quiz(*existing, challenge, today)
-            recent_scores = [row.accuracy for row in submitted_days(db, challenge.id)[-3:]]
-            difficulty = adaptive_difficulty(challenge.difficulty, recent_scores)
-            recent_sets = db.scalars(select(DailyQuiz.questions)
-                .where(DailyQuiz.challenge_id == challenge.id)
-                .order_by(DailyQuiz.quiz_date.desc()).limit(5))
-            prior_questions = [question["question_text"] for questions in recent_sets for question in questions][:30]
-            challenge_id, topic, count = challenge.id, challenge.topic, challenge.questions_per_day
+            context = state.daily_quiz(challenge)
+            challenge_id, topic, count = challenge.id, state.redact(challenge.topic), challenge.questions_per_day
     if challenge is None:
         raise HTTPException(status_code=404, detail="No active challenge")
 
     # Generation may be slow. Recheck the local date, challenge, and winning quiz after it returns.
     try:
-        generated = generate_questions(topic, difficulty, count, avoid_questions=prior_questions)
+        generated = generate_questions(
+            topic, context.difficulty, count, avoid_questions=context.prior_questions,
+            task=TaskType.DAILY_QUIZ_GENERATION, student_context=context, redact=state.redact,
+        )
     except QuestionGenerationError:
         generated = None
 
@@ -196,7 +187,7 @@ def get_today(student: CurrentStudent, db: Database, response: Response):
                 return public_quiz(*existing, challenge, today)
             if generated is not None:
                 quiz = DailyQuiz(
-                    challenge_id=challenge.id, quiz_date=today, difficulty=difficulty,
+                    challenge_id=challenge.id, quiz_date=today, difficulty=context.difficulty,
                     questions=[{"id": str(uuid4()), **question.model_dump()} for question in generated],
                 )
                 db.add(quiz)

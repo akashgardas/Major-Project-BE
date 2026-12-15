@@ -19,7 +19,8 @@ from app.assessment_schemas import (
 )
 from app.core.database import get_db
 from app.models import Assessment, AssessmentAnswer, AssessmentQuestion, AssessmentResult, Student
-from app.services.question_generation import QuestionGenerationError, generate_questions
+from app.services.assessment_service import prepare_assessment, store_assessment, summarize
+from app.services.question_generation import QuestionGenerationError
 from app.services.question_scoring import ScoringQuestion, score_questions
 
 router = APIRouter(prefix="/assessments", tags=["Assessments"])
@@ -50,20 +51,6 @@ def get_questions(db: Session, assessment_id: str):
     ).all()
 
 
-def summarize(assessment: Assessment, result: AssessmentResult | None) -> AssessmentSummary:
-    return AssessmentSummary(
-        id=assessment.id,
-        topic=assessment.topic,
-        difficulty=assessment.difficulty,
-        question_count=assessment.question_count,
-        created_at=assessment.created_at,
-        status="submitted" if result else "pending",
-        submitted_at=result.submitted_at if result else None,
-        correct_count=result.correct_count if result else None,
-        accuracy=result.accuracy if result else None,
-    )
-
-
 def result_response(
     assessment: Assessment,
     result: AssessmentResult,
@@ -90,26 +77,12 @@ def result_response(
 @router.post("/generate", response_model=AssessmentResponse, status_code=201)
 def generate_assessment(payload: GenerateAssessmentRequest, student: CurrentStudent, db: Database):
     student_id = student.id
-    # Release the connection used by JWT authentication before waiting for Gemini.
-    db.rollback()
     try:
-        generated = generate_questions(payload.topic, payload.difficulty, payload.question_count)
+        generated = prepare_assessment(db, student, payload)
     except QuestionGenerationError:
         raise HTTPException(status_code=502, detail="Could not generate an assessment. Please try again.") from None
 
-    assessment = Assessment(student_id=student_id, **payload.model_dump())
-    db.add(assessment)
-    db.flush()
-    questions = [
-        AssessmentQuestion(assessment_id=assessment.id, position=position, **question.model_dump())
-        for position, question in enumerate(generated)
-    ]
-    db.add_all(questions)
-    db.flush()
-    response = AssessmentResponse(
-        **summarize(assessment, None).model_dump(),
-        questions=[AssessmentQuestionResponse.model_validate(question) for question in questions],
-    )
+    response = store_assessment(db, student_id, payload, generated)
     db.commit()
     return response
 
