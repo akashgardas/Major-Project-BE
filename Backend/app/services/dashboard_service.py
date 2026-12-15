@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 from sqlalchemy import String, cast, func, literal, null, select, union_all
 from sqlalchemy.orm import Session
 
@@ -117,9 +119,15 @@ def recent_activity(db: Session, student_id: str, limit: int):
 
 
 def weak_subtopics(db: Session, student_id: str, limit: int) -> list[SubtopicAccuracyResponse]:
-    counts: dict[str, tuple[str, int, int]] = {}
     rows = submitted_assessments(student_id, AssessmentResult.subtopic_accuracy)
-    for scores in db.scalars(rows).yield_per(100):
+    return summarize_weak_subtopics(db.scalars(rows).yield_per(100), limit)
+
+
+def summarize_weak_subtopics(
+    score_sets: Iterable[list[dict]], limit: int,
+) -> list[SubtopicAccuracyResponse]:
+    counts: dict[str, tuple[str, int, int]] = {}
+    for scores in score_sets:
         for score in scores:
             name = score["subtopic"]
             key = normalize_text(name)

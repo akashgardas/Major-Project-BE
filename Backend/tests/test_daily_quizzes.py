@@ -7,10 +7,11 @@ from itertools import count
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage
 from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.orm import Session
 
@@ -21,9 +22,9 @@ from app.core.security import create_access_token
 from app.daily_quiz_models import DailyQuiz, DailyQuizChallenge, DailyQuizNotification, DailyQuizSubmission
 from app.models import Student
 from app.services.daily_quiz_service import adaptive_difficulty
+from generation_fixtures import mock_text_generation
 
 BASE = "/api/v1/daily-quizzes"
-PROVIDER = "app.services.question_generation.generate_response"
 INPUT = {"topic": "  Algebra  ", "duration_days": 7, "questions_per_day": 1, "difficulty": "medium"}
 
 
@@ -67,7 +68,9 @@ class DailyQuizTests(unittest.TestCase):
         self.now = datetime(2030, 1, 1, 20, tzinfo=timezone.utc)
         self.enterContext(patch("app.services.daily_quiz_service.utc_now", side_effect=lambda: self.now))
         serials = count()
-        self.provider = self.enterContext(patch(PROVIDER, side_effect=lambda prompt: questions(prompt, next(serials))))
+        self.provider = Mock(side_effect=lambda prompt, **_: AIMessage(content=questions(prompt, next(serials))))
+        self.llm = Mock(invoke=self.provider)
+        self.enterContext(mock_text_generation(lambda *args, **kwargs: self.llm.invoke(*args, **kwargs)))
         self.app = FastAPI()
         self.app.include_router(router, prefix="/api/v1")
 
@@ -124,15 +127,15 @@ class DailyQuizTests(unittest.TestCase):
         self.create()
         barrier = Barrier(2)
 
-        def generate(prompt):
+        def generate(prompt, **_):
             barrier.wait(timeout=10)
-            return questions(prompt, 0)
+            return AIMessage(content=questions(prompt, 0))
 
         def request(method, path, payload=None):
             with TestClient(self.app) as client:
                 return client.request(method, f"{BASE}{path}", json=payload, headers=self.owner)
 
-        with patch(PROVIDER, side_effect=generate), ThreadPoolExecutor(max_workers=2) as executor:
+        with patch.object(self.llm, "invoke", side_effect=generate), ThreadPoolExecutor(max_workers=2) as executor:
             pending = [executor.submit(request, "GET", "/today") for _ in range(2)]
             responses = [item.result() for item in pending]
             self.assertEqual([item.status_code for item in responses], [200, 200])
@@ -214,8 +217,11 @@ class DailyQuizTests(unittest.TestCase):
         self.assertEqual(first["difficulty"], "medium")
         self.assertEqual(self.submit(first).status_code, 200)
         self.now += timedelta(days=1)
-        with patch(PROVIDER, side_effect=[questions("Create exactly 1 educational multiple-choice questions at hard difficulty", 0),
-                                         questions("Create exactly 1 educational multiple-choice questions at hard difficulty", 100)]) as provider:
+        retry_sets = [
+            AIMessage(content=questions("Create exactly 1 educational multiple-choice questions at hard difficulty", serial))
+            for serial in (0, 100)
+        ]
+        with patch.object(self.llm, "invoke", side_effect=retry_sets) as provider:
             second = self.today()
             self.assertEqual(second["difficulty"], "hard")
             self.assertEqual(provider.call_count, 2)
@@ -324,11 +330,11 @@ class DailyQuizTests(unittest.TestCase):
     def test_generation_crossing_local_midnight_does_not_store_stale_quiz(self):
         self.create()
 
-        def generated_after_midnight(prompt):
+        def generated_after_midnight(prompt, **_):
             self.now += timedelta(days=1)
-            return questions(prompt, 200)
+            return AIMessage(content=questions(prompt, 200))
 
-        with patch(PROVIDER, side_effect=generated_after_midnight):
+        with patch.object(self.llm, "invoke", side_effect=generated_after_midnight):
             self.assertEqual(self.get("/today").status_code, 409)
         with Session(self.engine) as db:
             self.assertEqual(db.scalar(select(func.count()).select_from(DailyQuiz)), 0)

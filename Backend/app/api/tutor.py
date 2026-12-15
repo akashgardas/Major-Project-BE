@@ -39,6 +39,11 @@ from app.services.document_service import (
 )
 
 from app.services.rag_service import answer_question
+from app.services.tutor_generation import explain_question
+from app.orchestration.router import RoutingError
+from app.orchestration.convergence import ConvergenceError
+from app.orchestration.student_context import RagContext
+from app.orchestration.student_state import StudentState
 
 from app.services.document_service import (
     get_multiple_document_retriever
@@ -60,10 +65,6 @@ from app.services.conversation_service import (
     get_conversation_messages,
     save_chat_exchange,
     delete_conversation
-)
-
-from app.services.memory_service import (
-    get_conversation_context
 )
 
 
@@ -136,10 +137,10 @@ def upload_documents(
                 "error": str(exc)
             })
 
-        except Exception:
+        except Exception as exc:
 
             db.rollback()
-            logger.exception("Document processing failed")
+            logger.error("Document processing failed (%s)", type(exc).__name__)
 
             errors.append({
                 "filename": filename,
@@ -299,24 +300,18 @@ def tutor_chat(
 
         document_ids = conversation.document_ids
 
-        # Load selected document indexes
-        retriever = get_multiple_document_retriever(
-            db,
-            student_id,
-            document_ids
-        )
-
-        history = get_conversation_context(
-            db=db,
-            student_id=student_id,
-            conversation_id=conversation_id
-        )
-
-        result = answer_question(
-            retriever=retriever,
-            question=question,
-            history=history
-        )
+        state = StudentState(db, current_student)
+        safe_question = state.redact(question)
+        context = state.tutor(conversation, safe_question)
+        if isinstance(context, RagContext):
+            retriever = get_multiple_document_retriever(db, student_id, document_ids)
+            db.rollback()
+            result = answer_question(
+                retriever=retriever, question=safe_question, student_context=context, redact=state.redact,
+            )
+        else:
+            db.rollback()
+            result = {"answer": explain_question(safe_question, student_context=context), "sources": []}
         # Persist question and answer
         save_chat_exchange(
             db=db,
@@ -347,16 +342,25 @@ def tutor_chat(
             detail="Document index unavailable."
         )
 
+    except RoutingError:
+        raise HTTPException(
+            status_code=503,
+            detail="No compatible Tutor model is configured for this request."
+        )
+
+    except ConvergenceError:
+        raise HTTPException(status_code=503, detail="Unable to generate a Tutor answer.")
+
     except ValueError:
         raise HTTPException(
             status_code=400,
             detail="Unable to process the request."
         )
 
-    except Exception:
+    except Exception as exc:
         db.rollback()
 
-        logger.exception("Tutor chat failed")
+        logger.error("Tutor chat failed (%s)", type(exc).__name__)
 
         raise HTTPException(
             status_code=500,
@@ -394,10 +398,10 @@ def remove_document(
             detail=str(exc)
         )
 
-    except Exception:
+    except Exception as exc:
 
         db.rollback()
-        logger.exception("Document deletion failed")
+        logger.error("Document deletion failed (%s)", type(exc).__name__)
 
         raise HTTPException(
             status_code=500,

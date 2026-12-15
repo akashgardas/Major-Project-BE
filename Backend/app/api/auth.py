@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime, timedelta, timezone
+from secrets import compare_digest
 from typing import Optional
 from urllib.parse import urlencode
 from uuid import uuid4
@@ -37,6 +38,8 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 bearer_scheme = HTTPBearer(auto_error=False)
+GOOGLE_STATE_COOKIE = "google_oauth_state"
+GOOGLE_CALLBACK_PATH = "/api/v1/auth/oauth/google/callback"
 
 
 def get_current_student(
@@ -76,7 +79,7 @@ def set_refresh_cookie(response: Response, raw_refresh_token: str) -> None:
         expires=max_age,
         httponly=True,
         samesite="lax",
-        secure=False,  # Set to True in production HTTPS
+        secure=settings.FRONTEND_URL.startswith("https://"),
         path="/",
     )
 
@@ -247,32 +250,8 @@ def logout(
 
 
 @router.post("/forgot-password", response_model=MessageResponse)
-def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
-    email = payload.email.lower().strip()
-    student = db.query(Student).filter(Student.email == email).first()
-
-    if student:
-        raw_reset_token = generate_random_token()
-        token_h = hash_token(raw_reset_token)
-        expires_at = datetime.now(timezone.utc) + timedelta(minutes=15)
-
-        reset_record = PasswordResetToken(
-            id=f"rst_{uuid4().hex[:12]}",
-            student_id=student.id,
-            token_hash=token_h,
-            expires_at=expires_at,
-            used=False,
-        )
-        db.add(reset_record)
-        db.commit()
-
-        logger.info(
-            f"Password reset requested for {email}. Reset token: {raw_reset_token}"
-        )
-
-    return {
-        "message": "If an account exists for this email, a password reset link has been sent."
-    }
+def forgot_password(payload: ForgotPasswordRequest):
+    raise HTTPException(status_code=503, detail="Password reset email delivery is unavailable.")
 
 
 @router.post("/reset-password", response_model=MessageResponse)
@@ -320,7 +299,7 @@ def oauth_start(provider: str, request: Request):
             detail=f"OAuth provider '{provider}' is not supported. Supported: google",
         )
 
-    if not settings.GOOGLE_CLIENT_ID:
+    if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
         # Graceful fallback when credentials are not configured yet
         return RedirectResponse(
             url=f"{settings.FRONTEND_URL}/login?oauth_error=google_client_id_not_configured"
@@ -337,12 +316,27 @@ def oauth_start(provider: str, request: Request):
         "prompt": "consent",
     }
     google_auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
-    return RedirectResponse(url=google_auth_url)
+    response = RedirectResponse(url=google_auth_url, headers={"Cache-Control": "no-store"})
+    response.set_cookie(
+        GOOGLE_STATE_COOKIE, state, max_age=600, path=GOOGLE_CALLBACK_PATH, httponly=True,
+        secure=settings.GOOGLE_REDIRECT_URI.startswith("https://"), samesite="lax",
+    )
+    return response
+
+
+def _oauth_redirect(path: str) -> RedirectResponse:
+    response = RedirectResponse(
+        url=f"{settings.FRONTEND_URL}{path}",
+        headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
+    )
+    response.delete_cookie(GOOGLE_STATE_COOKIE, path=GOOGLE_CALLBACK_PATH)
+    return response
 
 
 @router.get("/oauth/{provider}/callback")
 async def oauth_callback(
     provider: str,
+    request: Request,
     code: Optional[str] = None,
     state: Optional[str] = None,
     error: Optional[str] = None,
@@ -355,9 +349,11 @@ async def oauth_callback(
             detail=f"OAuth provider '{provider}' is not supported.",
         )
 
+    saved_state = request.cookies.get(GOOGLE_STATE_COOKIE)
+    if not state or not saved_state or not compare_digest(state.encode(), saved_state.encode()):
+        return _oauth_redirect("/login?oauth_error=invalid_state")
     if error or not code:
-        err_msg = error or "Authorization code missing"
-        return RedirectResponse(url=f"{settings.FRONTEND_URL}/login?oauth_error={err_msg}")
+        return _oauth_redirect("/login?oauth_error=authorization_failed")
 
     # Exchange authorization code for Google access token
     token_url = "https://oauth2.googleapis.com/token"
@@ -372,12 +368,12 @@ async def oauth_callback(
     async with httpx.AsyncClient() as client:
         token_resp = await client.post(token_url, data=token_data)
         if token_resp.status_code != 200:
-            logger.error(f"Google token exchange failed: {token_resp.text}")
-            return RedirectResponse(
-                url=f"{settings.FRONTEND_URL}/login?oauth_error=token_exchange_failed"
-            )
+            logger.warning("Google token exchange failed with status %s", token_resp.status_code)
+            return _oauth_redirect("/login?oauth_error=token_exchange_failed")
         tokens = token_resp.json()
         google_access_token = tokens.get("access_token")
+        if not google_access_token:
+            return _oauth_redirect("/login?oauth_error=token_exchange_failed")
 
         # Fetch student profile from Google OpenID Connect
         userinfo_resp = await client.get(
@@ -385,20 +381,16 @@ async def oauth_callback(
             headers={"Authorization": f"Bearer {google_access_token}"},
         )
         if userinfo_resp.status_code != 200:
-            logger.error(f"Google userinfo request failed: {userinfo_resp.text}")
-            return RedirectResponse(
-                url=f"{settings.FRONTEND_URL}/login?oauth_error=userinfo_failed"
-            )
+            logger.warning("Google userinfo request failed with status %s", userinfo_resp.status_code)
+            return _oauth_redirect("/login?oauth_error=userinfo_failed")
         userinfo = userinfo_resp.json()
 
     google_sub = userinfo.get("sub")
     email = userinfo.get("email", "").lower().strip()
     name = userinfo.get("name") or email.split("@")[0]
 
-    if not google_sub or not email:
-        return RedirectResponse(
-            url=f"{settings.FRONTEND_URL}/login?oauth_error=invalid_google_profile"
-        )
+    if not google_sub or not email or userinfo.get("email_verified") is not True:
+        return _oauth_redirect("/login?oauth_error=invalid_google_profile")
 
     # Find existing OAuth account or existing student
     oauth_acc = (
@@ -435,13 +427,9 @@ async def oauth_callback(
         db.add(oauth_acc)
         db.commit()
 
-    # Generate session tokens
-    access_token = create_access_token(student.id)
     raw_refresh = create_refresh_session_record(db, student.id)
 
-    response = RedirectResponse(
-        url=f"{settings.FRONTEND_URL}/dashboard?token={access_token}&auth=google"
-    )
+    response = _oauth_redirect("/dashboard?auth=google")
     set_refresh_cookie(response, raw_refresh)
     return response
 

@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import CheckConstraint, Column, DateTime, Boolean, Float, ForeignKey, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, Column, DateTime, Boolean, Float, ForeignKey, Index, String, UniqueConstraint
 from app.core.database import Base
 from uuid import uuid4
 from sqlalchemy import Integer
@@ -138,6 +138,9 @@ class TutorConversation(Base):
 class TutorMessage(Base):
 
     __tablename__ = "tutor_messages"
+    __table_args__ = (
+        Index("uq_tutor_messages_conversation_position", "conversation_id", "position", unique=True),
+    )
 
     id = Column(
         String(50),
@@ -159,6 +162,8 @@ class TutorMessage(Base):
         String(20),
         nullable=False
     )
+
+    position = Column(Integer, nullable=True)
 
     content = Column(
         Text,

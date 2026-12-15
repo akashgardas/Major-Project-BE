@@ -1,6 +1,9 @@
 from typing import List, Union
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.orchestration.model_performance import MAX_HISTORY_PER_KIND
+from app.orchestration.tasks import ProviderName, TaskType
 
 class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./learning_platform.db"
@@ -14,6 +17,16 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
     GOOGLE_REDIRECT_URI: str = "http://localhost:8001/api/v1/auth/oauth/google/callback"
+
+    GROQ_API_KEY: SecretStr | None = None
+    GROQ_MODEL: str | None = None
+    LLM_TASK_PROVIDER_ORDER: dict[TaskType, tuple[ProviderName, ...]] = Field(default_factory=dict)
+    LLM_MAX_GENERATION_ATTEMPTS: int = Field(default=3, ge=1, le=10)
+    LLM_EXECUTION_DEADLINE_SECONDS: float = Field(default=45, gt=0, le=120)
+    LLM_JUDGE_ENABLED: bool = False
+    LLM_EXECUTION_MONITORING_ENABLED: bool = True
+    LLM_PERFORMANCE_ROUTING_ENABLED: bool = False
+    LLM_PERFORMANCE_MIN_SAMPLES: int = Field(default=10, ge=2, le=MAX_HISTORY_PER_KIND)
     
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
@@ -26,6 +39,15 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore"
     )
+
+    @field_validator("LLM_TASK_PROVIDER_ORDER")
+    @classmethod
+    def validate_provider_order(
+        cls, orders: dict[TaskType, tuple[ProviderName, ...]],
+    ) -> dict[TaskType, tuple[ProviderName, ...]]:
+        if any(not order or len(set(order)) != len(order) for order in orders.values()):
+            raise ValueError("Each task needs a nonempty provider order with distinct providers")
+        return orders
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

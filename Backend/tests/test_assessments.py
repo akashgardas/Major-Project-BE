@@ -4,10 +4,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage
 from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.orm import Session
 
@@ -16,12 +17,13 @@ from app.core.config import settings
 from app.core.database import Base, get_db
 from app.core.security import create_access_token
 from app.models import Assessment, AssessmentAnswer, AssessmentResult, Student
+from app.rosetta.handler import ProviderError
 from app.services.question_generation import QuestionGenerationError, generate_questions, validate_questions
 from app.services.question_scoring import ScoringQuestion, score_questions
+from generation_fixtures import mock_text_generation
 
 
 BASE_URL = "/api/v1/assessments"
-MOCK_LLM = "app.services.question_generation.generate_response"
 INPUT = {"topic": "  Algebra  ", "difficulty": "medium", "question_count": 5}
 
 
@@ -71,10 +73,14 @@ class QuestionEngineTests(unittest.TestCase):
 
     def test_retries_provider_and_validation_errors(self):
         valid = "```json\n" + json.dumps(question_payload()) + "\n```"
-        with patch(MOCK_LLM, side_effect=[RuntimeError("Unavailable"), "{}", valid]) as provider:
+        provider = Mock(side_effect=[
+            ProviderError("Unavailable", status_code=503), AIMessage(content="{}"), AIMessage(content=valid),
+        ])
+        with mock_text_generation(provider):
             self.assertEqual(len(generate_questions("Algebra", "medium", 5)), 5)
             self.assertEqual(provider.call_count, 3)
-        with patch(MOCK_LLM, return_value="{}") as provider:
+        provider = Mock(return_value=AIMessage(content="{}"))
+        with mock_text_generation(provider):
             with self.assertRaises(QuestionGenerationError):
                 generate_questions("Algebra", "medium", 5)
             self.assertEqual(provider.call_count, 3)
@@ -125,7 +131,7 @@ class AssessmentApiTests(unittest.TestCase):
         self.client = self.enterContext(TestClient(app))
 
     def generate(self):
-        with patch(MOCK_LLM, return_value=json.dumps(question_payload())):
+        with mock_text_generation(Mock(return_value=AIMessage(content=json.dumps(question_payload())))):
             response = self.client.post(f"{BASE_URL}/generate", json=INPUT, headers=self.owner)
         self.assertEqual(response.status_code, 201, response.text)
         return response.json()
@@ -214,7 +220,8 @@ class AssessmentApiTests(unittest.TestCase):
             self.assertEqual(db.scalar(select(func.count()).select_from(AssessmentAnswer)), 5)
 
     def test_invalid_input_and_failed_generation_do_not_create_assessments(self):
-        with patch(MOCK_LLM, return_value="{}") as provider:
+        provider = Mock(return_value=AIMessage(content="{}"))
+        with mock_text_generation(provider):
             for changes in ({"question_count": 6}, {"question_count": 5.0}, {"topic": " "}, {"difficulty": "expert"}):
                 response = self.client.post(f"{BASE_URL}/generate", json={**INPUT, **changes}, headers=self.owner)
                 self.assertEqual(response.status_code, 422)

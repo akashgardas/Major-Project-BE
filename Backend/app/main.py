@@ -1,19 +1,26 @@
 from contextlib import asynccontextmanager
+from logging import getLogger
 from typing import List
+from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.assessments import router as assessments_router
 from app.api.auth import router as auth_router
 from app.api.dashboard import router as dashboard_router
 from app.api.daily_quizzes import router as daily_quizzes_router
 from app.api.health import router as health_router
-from app.api.students import router as students_router, update_student_profile
+from app.api.planner import router as planner_router
+from app.api.students import router as students_router
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.core.profile_migration import migrate_student_profile
+from app.core.tutor_message_migration import migrate_tutor_message_order
+from app.orchestration.execution_events import request_correlation_id
+from app.orchestration.execution_store import ExecutionLog
 import app.models  # ensure models are registered
 from app.api.tutor import router as tutor_router
 
@@ -21,8 +28,14 @@ from app.api.tutor import router as tutor_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Initialize database tables on startup
-    Base.metadata.create_all(bind=engine)
+    log_table = ExecutionLog.__table__
+    Base.metadata.create_all(bind=engine, tables=[table for table in Base.metadata.sorted_tables if table != log_table])
     migrate_student_profile(engine)
+    migrate_tutor_message_order(engine)
+    try:
+        log_table.create(bind=engine, checkfirst=True)
+    except SQLAlchemyError:
+        getLogger(__name__).warning("Could not initialize LLM execution monitoring storage")
     yield
 
 
@@ -34,6 +47,16 @@ app = FastAPI(
     redoc_url="/redoc",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def correlate_generation(request: Request, call_next):
+    token = request_correlation_id.set(str(uuid4()))
+    try:
+        return await call_next(request)
+    finally:
+        request_correlation_id.reset(token)
+
 
 # CORS configuration
 origins: List[str] = []
@@ -90,10 +113,8 @@ from fastapi.encoders import jsonable_encoder
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    errors = exc.errors()
-    if request.scope.get("endpoint") is update_student_profile:
-        # Rejected extra fields may contain credentials or other private values.
-        errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in errors]
+    # Validation input and context can include passwords, content and account data.
+    errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exc.errors()]
     first_msg = errors[0].get("msg", "Validation error") if errors else "Validation error"
     field = errors[0].get("loc", ["unknown"])[-1] if errors else "field"
 
@@ -119,6 +140,7 @@ app.include_router(assessments_router, prefix="/api/v1")
 app.include_router(daily_quizzes_router, prefix="/api/v1")
 app.include_router(students_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
+app.include_router(planner_router, prefix="/api/v1")
 
 @app.get("/")
 def root():

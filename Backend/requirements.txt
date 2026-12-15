@@ -16,7 +16,8 @@ tzdata; platform_system == "Windows"
 langchain
 langchain-core
 langchain-community
-langchain-google-genai
+google-genai>=3.8,<4
+llm-rosetta==0.14.0
 python-dotenv
 
 # Document processing

@@ -129,7 +129,6 @@ class TutorChatResponse(BaseModel):
 class ConversationCreateRequest(BaseModel):
 
     document_ids: list[UUID] = Field(
-        min_length=1,
         max_length=5
     )
 
