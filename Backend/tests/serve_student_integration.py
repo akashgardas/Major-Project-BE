@@ -49,7 +49,8 @@ def run():
     from app.core.security import hash_password
     from app.models import StudyDocument
     from test_app_integration import gemini_response
-    from generation_fixtures import mock_text_generation
+    from test_courses import curriculum
+    from generation_fixtures import lesson_fixture, mock_text_generation
 
     with engine.begin() as connection:
         if inspect(connection).get_table_names():
@@ -71,6 +72,10 @@ def run():
     provider = Mock()
 
     def generate(prompt, *, response_format="text"):
+        if isinstance(prompt, str) and "Design a personalized long-term educational curriculum" in prompt:
+            return SimpleNamespace(text=json.dumps(curriculum()))
+        if isinstance(prompt, str) and "Write an educational lesson" in prompt:
+            return SimpleNamespace(text=json.dumps(lesson_fixture()))
         response = gemini_response(prompt)
         if isinstance(prompt, list):
             return response

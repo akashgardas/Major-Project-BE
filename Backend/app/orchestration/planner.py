@@ -6,6 +6,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.course_schemas import CoursePreferences, GeneratedRoadmap
+from app.lesson_schemas import LessonContent
 from app.models import Student
 from app.orchestration.convergence import GenerationBudget
 from app.orchestration.planner_models import PlannerWorkflow
@@ -22,6 +24,8 @@ from app.services.conversation_service import get_conversation
 from app.services.daily_quiz_service import ActiveChallengeConflict, as_utc, student_transaction, utc_now
 from app.services.document_service import get_document
 from app.services.question_generation import QuestionGenerationError
+from app.services.roadmap_generation import generate_roadmap
+from app.services.lesson_generation import generate_lesson
 
 WORKFLOW_TTL = timedelta(days=7)
 RUN_TTL = timedelta(minutes=2)
@@ -117,6 +121,36 @@ class Planner:
         if row is None:
             raise PlannerNotFound("Workflow not found")
         return row
+
+    def _curriculum_budget(self) -> GenerationBudget:
+        return GenerationBudget(
+            monotonic() + min(45, settings.LLM_EXECUTION_DEADLINE_SECONDS),
+            min(MAX_ATTEMPTS, settings.LLM_MAX_GENERATION_ATTEMPTS),
+            allow_judge=False,
+        )
+
+    def prepare_lesson(self, course_id: str, topic_id: str) -> LessonContent:
+        budget = self._curriculum_budget()
+        context = ToolSession(self.db, self.student, budget).state.course_topic(course_id, topic_id)
+        self.db.rollback()
+        return generate_lesson(context, budget=budget)
+
+    def prepare_roadmap(self, preferences: CoursePreferences) -> GeneratedRoadmap:
+        budget = self._curriculum_budget()
+        session = ToolSession(self.db, self.student, budget)
+        safe_preferences = {
+            field: session.state.redact(value) if isinstance(value, str) else value
+            for field, value in preferences.model_dump(exclude_none=True).items()
+        }
+        arguments = {"topic": preferences.subject}
+        context = execute_tool(ToolName.CONTEXT, arguments, session)
+        performance = execute_tool(ToolName.PERFORMANCE, arguments, session)
+        learning_context = {
+            "preferences": context.preferences.model_dump(exclude_defaults=True),
+            "assessment": performance.model_dump(exclude_defaults=True),
+        }
+        self.db.rollback()
+        return generate_roadmap(safe_preferences, learning_context, budget=budget)
 
     def _session(self, result: WorkflowResult) -> ToolSession:
         attempts = min(MAX_ATTEMPTS - result.inference_attempts, settings.LLM_MAX_GENERATION_ATTEMPTS)

@@ -26,6 +26,8 @@ _worker_slots = BoundedSemaphore(_WORKERS)
 _CORRECTIONS = {
     "invalid_json": "Return a complete, valid JSON object in the requested format.",
     "invalid_question_set": "Regenerate the complete set and check every JSON field and constraint, including unique stems.",
+    "invalid_roadmap": "Regenerate the whole graph with distinct nodes, valid hierarchy and ordered, reachable prerequisite paths.",
+    "invalid_lesson": "Regenerate the complete lesson JSON, including all required fields and bounded section lengths.",
     "missing_citation": "Use a retrieved source number for each supported claim, or say the supplied context is insufficient.",
     "invalid_citation": "Use only reference numbers present in the retrieved material.",
     "invalid_search_query": "Return a single short search query with no commentary.",

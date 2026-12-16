@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.assessment_schemas import (
@@ -25,13 +26,29 @@ def summarize(assessment: Assessment, result: AssessmentResult | None) -> Assess
 
 def prepare_assessment(
     db: Session, student: Student, payload: GenerateAssessmentRequest, *, budget: GenerationBudget | None = None,
+    course_topic_ids: tuple[str, str] | None = None,
 ) -> list[GeneratedQuestion]:
     state = StudentState(db, student)
     topic = state.redact(payload.topic)
-    context = state.assessment(topic)
+    course_topic = state.course_topic(*course_topic_ids) if course_topic_ids else None
+    context = course_topic.assessment if course_topic else state.assessment(topic)
     db.rollback()
     return generate_questions(
         topic, payload.difficulty, payload.question_count, student_context=context, budget=budget,
+        course_topic=course_topic,
+    )
+
+
+def get_questions(db: Session, assessment_id: str):
+    return db.scalars(select(AssessmentQuestion).where(
+        AssessmentQuestion.assessment_id == assessment_id,
+    ).order_by(AssessmentQuestion.position)).all()
+
+
+def assessment_response(db: Session, assessment: Assessment, result: AssessmentResult | None) -> AssessmentResponse:
+    return AssessmentResponse(
+        **summarize(assessment, result).model_dump(),
+        questions=[AssessmentQuestionResponse.model_validate(question) for question in get_questions(db, assessment.id)],
     )
 
 

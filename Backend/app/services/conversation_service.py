@@ -1,18 +1,19 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import case, func, select, update
+from sqlalchemy import case, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import TutorConversation, TutorMessage
 
 from app.services.document_service import get_document
+from app.topic_models import TopicConversation
 
 
 def create_conversation(
     db: Session,
     student_id: str,
     document_ids: list[str],
-    title: str = "New Conversation"
+    title: str = "New Conversation", *, commit: bool = True,
 ):
 
     document_ids = list(dict.fromkeys(document_ids))
@@ -39,8 +40,11 @@ def create_conversation(
     )
 
     db.add(conversation)
-    db.commit()
-    db.refresh(conversation)
+    if commit:
+        db.commit()
+        db.refresh(conversation)
+    else:
+        db.flush()
 
     return conversation
 
@@ -197,6 +201,7 @@ def delete_conversation(
     )
 
     try:
+        db.execute(delete(TopicConversation).where(TopicConversation.conversation_id == conversation_id))
         db.delete(conversation)
         db.commit()
 

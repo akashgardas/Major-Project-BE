@@ -6,10 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.services.question_generation import Difficulty, OptionIndex
 
 
-class GenerateAssessmentRequest(BaseModel):
+class AssessmentSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    topic: str = Field(min_length=1, max_length=300)
     difficulty: Difficulty
     question_count: Literal[5, 10, 15, 20]
 
@@ -19,6 +18,10 @@ class GenerateAssessmentRequest(BaseModel):
         if type(count) is not int:
             raise ValueError("Question count must be an integer")
         return count
+
+
+class GenerateAssessmentRequest(AssessmentSettings):
+    topic: str = Field(min_length=1, max_length=300)
 
     @field_validator("topic")
     @classmethod
