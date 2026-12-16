@@ -6,6 +6,19 @@ from app.orchestration.router import RoutingDecision
 from app.rosetta.schemas import GenerationResponse
 
 
+def lesson_fixture():
+    return {
+        "explanation": ["Variables store values.", "<script id=\"lesson-fixture-script\">window.lessonExecuted=true</script>"],
+        "learning_objectives": ["Choose a type for a report value."],
+        "practical_examples": [{"title": "Sales report", "explanation": "Use an integer for units sold."}],
+        "code_examples": [{"title": "Count sales", "explanation": "Assign the total.", "language": "Python", "code": "units = 3"}],
+        "important_concepts": ["Types express intended operations."],
+        "common_mistakes": ["Convert numeric input before adding it."],
+        "summary": "Choose types that match the data.",
+        "revision_points": ["Compare numbers and text."],
+    }
+
+
 @contextmanager
 def mock_text_generation(invoke):
     """Exercise convergence while replacing provider selection and execution in service tests."""

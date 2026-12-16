@@ -30,22 +30,38 @@ class AssessmentContext(BaseModel):
     weak_subtopics: list[str] = Field(default_factory=list)
 
 
+class TopicLearningContext(BaseModel):
+    subject: str
+    course_objective: str
+    current_level: str
+    target_level: str
+    daily_study_minutes: int | None = None
+    topic_title: str
+    topic_description: str
+    topic_objectives: list[str]
+    preferences: LearningPreferences
+    assessment: AssessmentContext
+
+
 class TutorContext(BaseModel):
     preferences: LearningPreferences
     history: list[MemoryTurn]
     weak_subtopics: list[str] = Field(default_factory=list)
+    course_topic: TopicLearningContext | None = None
 
 
 class RagContext(BaseModel):
     preferences: LearningPreferences
     history: list[MemoryTurn]
     document_ids: frozenset[str] = Field(exclude=True, repr=False)
+    course_topic: TopicLearningContext | None = None
 
 
 class DailyQuizContext(BaseModel):
     recent_accuracy: list[float]
     difficulty: Difficulty
     prior_questions: list[str] = Field(exclude=True, repr=False)
+    course_topic: TopicLearningContext | None = None
 
 
 class DocumentExcerpt(BaseModel):

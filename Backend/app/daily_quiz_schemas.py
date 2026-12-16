@@ -25,10 +25,9 @@ class ExtendChallengeRequest(BaseModel):
         return value
 
 
-class CreateChallengeRequest(ExtendChallengeRequest):
+class ChallengeSettings(ExtendChallengeRequest):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, validate_default=True)
 
-    topic: str = Field(min_length=1, max_length=300)
     questions_per_day: QuestionsPerDay
     difficulty: Difficulty
     timezone: str = Field(default="Asia/Kolkata", min_length=1, max_length=64)
@@ -38,13 +37,6 @@ class CreateChallengeRequest(ExtendChallengeRequest):
     def validate_question_count(cls, value):
         return cls.validate_integer(value)
 
-    @field_validator("topic")
-    @classmethod
-    def validate_topic(cls, value: str) -> str:
-        if "\x00" in value:
-            raise ValueError("Topic must not contain null characters")
-        return value
-
     @field_validator("timezone")
     @classmethod
     def validate_timezone(cls, value: str) -> str:
@@ -52,6 +44,17 @@ class CreateChallengeRequest(ExtendChallengeRequest):
             ZoneInfo(value)
         except (ZoneInfoNotFoundError, ValueError):
             raise ValueError("Use a valid IANA timezone") from None
+        return value
+
+
+class CreateChallengeRequest(ChallengeSettings):
+    topic: str = Field(min_length=1, max_length=300)
+
+    @field_validator("topic")
+    @classmethod
+    def validate_topic(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("Topic must not contain null characters")
         return value
 
 

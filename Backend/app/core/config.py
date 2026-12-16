@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     LLM_MAX_GENERATION_ATTEMPTS: int = Field(default=3, ge=1, le=10)
     LLM_EXECUTION_DEADLINE_SECONDS: float = Field(default=45, gt=0, le=120)
     LLM_JUDGE_ENABLED: bool = False
+    TOPIC_MASTERY_THRESHOLD: float = Field(default=80, gt=0, le=100)
+    TOPIC_MASTERY_MIN_QUESTIONS: int = Field(default=10, ge=5, le=20)
     LLM_EXECUTION_MONITORING_ENABLED: bool = True
     LLM_PERFORMANCE_ROUTING_ENABLED: bool = False
     LLM_PERFORMANCE_MIN_SAMPLES: int = Field(default=10, ge=2, le=MAX_HISTORY_PER_KIND)

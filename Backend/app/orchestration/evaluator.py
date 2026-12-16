@@ -4,6 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal, TypeVar
 
+from app.course_schemas import MAX_ROADMAP_RESPONSE_CHARS
+from app.lesson_schemas import MAX_LESSON_RESPONSE_CHARS
 from app.orchestration.tasks import TaskType
 from app.rosetta.schemas import GenerationRequest, GenerationResponse
 
@@ -95,6 +97,16 @@ def evaluate_response(
     checks.append("output format")
     if task in _QUIZZES and request.response_format != "json_object":
         return reject("quiz_requires_json", retry=False)
+    if task == TaskType.ROADMAP_GENERATION:
+        if request.response_format != "json_object" or parse is None:
+            return reject("roadmap_validator_required", retry=False)
+        if len(text) > MAX_ROADMAP_RESPONSE_CHARS:
+            return reject("invalid_roadmap")
+    if task == TaskType.TOPIC_LESSON:
+        if request.response_format != "json_object" or parse is None:
+            return reject("lesson_validator_required", retry=False)
+        if len(text) > MAX_LESSON_RESPONSE_CHARS:
+            return reject("invalid_lesson")
     if request.response_format == "json_object":
         checks.append("valid JSON object")
         try:
@@ -116,6 +128,18 @@ def evaluate_response(
             parsed = parse(text)
         except ValueError:
             return reject("invalid_question_set")
+    if task == TaskType.ROADMAP_GENERATION:
+        checks.append("curriculum graph validator")
+        try:
+            parsed = parse(text)
+        except ValueError:
+            return reject("invalid_roadmap")
+    if task == TaskType.TOPIC_LESSON:
+        checks.append("structured lesson validator")
+        try:
+            parsed = parse(text)
+        except ValueError:
+            return reject("invalid_lesson")
 
     if context.question:
         overlap = _terms(context.question) & _terms(text)

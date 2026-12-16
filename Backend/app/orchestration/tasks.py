@@ -11,6 +11,8 @@ class TaskType(StrEnum):
     QUERY_REWRITE = "query_rewrite"
     ASSESSMENT_GENERATION = "assessment_generation"
     DAILY_QUIZ_GENERATION = "daily_quiz_generation"
+    ROADMAP_GENERATION = "roadmap_generation"
+    TOPIC_LESSON = "topic_lesson"
     RESPONSE_JUDGMENT = "response_judgment"
 
 
@@ -35,5 +37,7 @@ TASK_POLICIES = {
     TaskType.QUERY_REWRITE: TaskPolicy(("groq", "gemini"), _CONVERSATION),
     TaskType.ASSESSMENT_GENERATION: TaskPolicy(("gemini", "groq"), _TEXT, requires_json=True),
     TaskType.DAILY_QUIZ_GENERATION: TaskPolicy(("groq", "gemini"), _TEXT, requires_json=True),
+    TaskType.ROADMAP_GENERATION: TaskPolicy(("gemini", "groq"), _TEXT, requires_json=True),
+    TaskType.TOPIC_LESSON: TaskPolicy(("gemini", "groq"), _TEXT, requires_json=True),
     TaskType.RESPONSE_JUDGMENT: TaskPolicy(("gemini", "groq"), _TEXT, requires_json=True),
 }

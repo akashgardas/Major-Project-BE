@@ -19,7 +19,7 @@ from app.assessment_schemas import (
 )
 from app.core.database import get_db
 from app.models import Assessment, AssessmentAnswer, AssessmentQuestion, AssessmentResult, Student
-from app.services.assessment_service import prepare_assessment, store_assessment, summarize
+from app.services.assessment_service import assessment_response, get_questions, prepare_assessment, store_assessment, summarize
 from app.services.question_generation import QuestionGenerationError
 from app.services.question_scoring import ScoringQuestion, score_questions
 
@@ -41,14 +41,6 @@ def get_owned_assessment(db: Session, student_id: str, assessment_id: str):
     if row is None:
         raise HTTPException(status_code=404, detail="Assessment not found")
     return row
-
-
-def get_questions(db: Session, assessment_id: str):
-    return db.scalars(
-        select(AssessmentQuestion)
-        .where(AssessmentQuestion.assessment_id == assessment_id)
-        .order_by(AssessmentQuestion.position)
-    ).all()
 
 
 def result_response(
@@ -106,10 +98,7 @@ def list_assessments(
 @router.get("/{assessment_id}", response_model=AssessmentResponse)
 def retrieve_assessment(assessment_id: str, student: CurrentStudent, db: Database):
     assessment, result = get_owned_assessment(db, student.id, assessment_id)
-    return AssessmentResponse(
-        **summarize(assessment, result).model_dump(),
-        questions=[AssessmentQuestionResponse.model_validate(question) for question in get_questions(db, assessment.id)],
-    )
+    return assessment_response(db, assessment, result)
 
 
 @router.post("/{assessment_id}/submit", response_model=AssessmentResultResponse)

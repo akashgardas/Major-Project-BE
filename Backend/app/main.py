@@ -10,11 +10,13 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.assessments import router as assessments_router
 from app.api.auth import router as auth_router
+from app.api.courses import router as courses_router
 from app.api.dashboard import router as dashboard_router
 from app.api.daily_quizzes import router as daily_quizzes_router
 from app.api.health import router as health_router
 from app.api.planner import router as planner_router
 from app.api.students import router as students_router
+from app.api.topic_learning import router as topic_learning_router
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.core.profile_migration import migrate_student_profile
@@ -135,6 +137,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(courses_router, prefix="/api/v1")
+app.include_router(topic_learning_router, prefix="/api/v1")
 app.include_router(tutor_router, prefix="/api/v1")
 app.include_router(assessments_router, prefix="/api/v1")
 app.include_router(daily_quizzes_router, prefix="/api/v1")
