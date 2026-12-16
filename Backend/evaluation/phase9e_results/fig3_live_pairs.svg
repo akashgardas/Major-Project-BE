@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="370" viewBox="0 0 900 370" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">C. Latest live run: matched latency and token usage</title>
+<desc id="figure-description">Phase 9D.1 · five successful pairs · the initial partial run is excluded</desc>
+<rect width="900" height="370" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="32" font-size="21" font-weight="700" fill="#172332" text-anchor="start">C. Latest live run: matched latency and token usage</text>
+<text x="24" y="56" font-size="13" font-weight="400" fill="#485767" text-anchor="start">Phase 9D.1 · five successful pairs · the initial partial run is excluded</text>
+<circle cx="688.00" cy="80.00" r="4.6" fill="#16628a"/>
+<text x="699" y="84" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Gemini</text>
+<rect x="768.00" y="76.00" width="8" height="8" fill="#a94217"/>
+<text x="783" y="84" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Groq</text>
+<line x1="172.00" y1="99.00" x2="172.00" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="172.0" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0</text>
+<line x1="251.50" y1="99.00" x2="251.50" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="251.5" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">750</text>
+<line x1="331.00" y1="99.00" x2="331.00" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="331.0" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">1500</text>
+<line x1="410.50" y1="99.00" x2="410.50" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="410.5" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">2250</text>
+<line x1="490.00" y1="99.00" x2="490.00" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="490.0" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">3000</text>
+<line x1="172.00" y1="287.00" x2="490.00" y2="287.00" stroke="#172332" stroke-width="1"/>
+<text x="331.0" y="328" font-size="13" font-weight="400" fill="#172332" text-anchor="middle">End-to-end latency (ms)</text>
+<line x1="560.00" y1="99.00" x2="560.00" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="560.0" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0</text>
+<line x1="635.50" y1="99.00" x2="635.50" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="635.5" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">750</text>
+<line x1="711.00" y1="99.00" x2="711.00" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="711.0" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">1500</text>
+<line x1="786.50" y1="99.00" x2="786.50" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="786.5" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">2250</text>
+<line x1="862.00" y1="99.00" x2="862.00" y2="287.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="862.0" y="306" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">3000</text>
+<line x1="560.00" y1="287.00" x2="862.00" y2="287.00" stroke="#172332" stroke-width="1"/>
+<text x="711.0" y="328" font-size="13" font-weight="400" fill="#172332" text-anchor="middle">Reported total tokens</text>
+<text x="24" y="122" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Fractions explanation</text>
+<line x1="297.87" y1="115.00" x2="284.74" y2="121.00" stroke="#485767" stroke-width="1"/>
+<circle cx="297.87" cy="115.00" r="4.6" fill="#16628a"/>
+<rect x="280.74" y="117.00" width="8" height="8" fill="#a94217"/>
+<line x1="573.79" y1="115.00" x2="602.88" y2="121.00" stroke="#485767" stroke-width="1"/>
+<circle cx="573.79" cy="115.00" r="4.6" fill="#16628a"/>
+<rect x="598.88" y="117.00" width="8" height="8" fill="#a94217"/>
+<text x="24" y="156" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Area MCQ</text>
+<line x1="428.05" y1="149.00" x2="288.68" y2="155.00" stroke="#485767" stroke-width="1"/>
+<circle cx="428.05" cy="149.00" r="4.6" fill="#16628a"/>
+<rect x="284.68" y="151.00" width="8" height="8" fill="#a94217"/>
+<line x1="585.37" y1="149.00" x2="630.16" y2="155.00" stroke="#485767" stroke-width="1"/>
+<circle cx="585.37" cy="149.00" r="4.6" fill="#16628a"/>
+<rect x="626.16" y="151.00" width="8" height="8" fill="#a94217"/>
+<text x="24" y="190" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Statistics roadmap</text>
+<line x1="419.75" y1="183.00" x2="479.17" y2="189.00" stroke="#485767" stroke-width="1"/>
+<circle cx="419.75" cy="183.00" r="4.6" fill="#16628a"/>
+<rect x="475.17" y="185.00" width="8" height="8" fill="#a94217"/>
+<line x1="646.57" y1="183.00" x2="812.27" y2="189.00" stroke="#485767" stroke-width="1"/>
+<circle cx="646.57" cy="183.00" r="4.6" fill="#16628a"/>
+<rect x="808.27" y="185.00" width="8" height="8" fill="#a94217"/>
+<text x="24" y="224" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Binary explanation</text>
+<line x1="271.84" y1="217.00" x2="220.54" y2="223.00" stroke="#485767" stroke-width="1"/>
+<circle cx="271.84" cy="217.00" r="4.6" fill="#16628a"/>
+<rect x="216.54" y="219.00" width="8" height="8" fill="#a94217"/>
+<line x1="577.42" y1="217.00" x2="595.33" y2="223.00" stroke="#485767" stroke-width="1"/>
+<circle cx="577.42" cy="217.00" r="4.6" fill="#16628a"/>
+<rect x="591.33" y="219.00" width="8" height="8" fill="#a94217"/>
+<text x="24" y="258" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Energy MCQ</text>
+<line x1="364.53" y1="251.00" x2="286.86" y2="257.00" stroke="#485767" stroke-width="1"/>
+<circle cx="364.53" cy="251.00" r="4.6" fill="#16628a"/>
+<rect x="282.86" y="253.00" width="8" height="8" fill="#a94217"/>
+<line x1="587.18" y1="251.00" x2="648.69" y2="257.00" stroke="#485767" stroke-width="1"/>
+<circle cx="587.18" cy="251.00" r="4.6" fill="#16628a"/>
+<rect x="644.69" y="253.00" width="8" height="8" fill="#a94217"/>
+<text x="24" y="352" font-size="12" font-weight="400" fill="#485767" text-anchor="start">Each line joins two responses to the same fixture. Token accounting follows each provider’s report.</text>
+</g>
+</svg>

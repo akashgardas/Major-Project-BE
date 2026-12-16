@@ -1,0 +1,16 @@
+{
+  "phase": "9D",
+  "mode": "live",
+  "provenance": "Operator-reported measurements from the first manual live evaluation; this is a transcription of the supplied results, not the original runner report.",
+  "outbound_requests": 4,
+  "successful_requests": 3,
+  "failed_requests": 1,
+  "successful_response_pairs": 1,
+  "stop_reason": "Gemini HTTP 503 under the original Phase 9D stop-on-error policy",
+  "trials": [
+    {"request": 1, "provider": "gemini", "task": "explanation", "outcome": "successful", "latency_ms": 8699.24, "total_tokens": 136},
+    {"request": 2, "provider": "groq", "task": "explanation", "outcome": "successful", "latency_ms": 728.67, "total_tokens": 349},
+    {"request": 3, "provider": "groq", "task": "mcq", "outcome": "successful", "latency_ms": 1126.40, "total_tokens": 505},
+    {"request": 4, "provider": "gemini", "task": "mcq", "outcome": "failed", "http_status": 503, "latency_ms": null, "total_tokens": null}
+  ]
+}

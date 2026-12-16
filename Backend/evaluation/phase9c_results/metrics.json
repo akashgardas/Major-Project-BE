@@ -1,0 +1,445 @@
+[
+  {
+    "experiment": "provider_processing",
+    "provider": "gemini",
+    "arm": "direct",
+    "trial_count": 700,
+    "latency_ms": {
+      "median": 0.19855,
+      "p95": 0.2728,
+      "n": 700
+    },
+    "fidelity": {
+      "count": 8400,
+      "n": 8400,
+      "value": 1.0
+    },
+    "compatible": {
+      "count": 700,
+      "n": 700,
+      "value": 1.0
+    },
+    "request_ms": {
+      "median": 0.0808,
+      "p95": 0.1103,
+      "n": 700
+    },
+    "normalization_ms": {
+      "median": 0.0062,
+      "p95": 0.0089,
+      "n": 700
+    }
+  },
+  {
+    "experiment": "provider_processing",
+    "provider": "gemini",
+    "arm": "rosetta",
+    "trial_count": 700,
+    "latency_ms": {
+      "median": 0.8198,
+      "p95": 1.1723,
+      "n": 700
+    },
+    "fidelity": {
+      "count": 8400,
+      "n": 8400,
+      "value": 1.0
+    },
+    "compatible": {
+      "count": 700,
+      "n": 700,
+      "value": 1.0
+    },
+    "request_ms": {
+      "median": 0.40155,
+      "p95": 0.5966,
+      "n": 700
+    },
+    "normalization_ms": {
+      "median": 0.28595000000000004,
+      "p95": 0.4046,
+      "n": 700
+    },
+    "paired_overhead_latency_ms": {
+      "median": 0.6048500000000001,
+      "p95": 0.9359999999999999,
+      "n": 700
+    },
+    "paired_overhead_request_ms": {
+      "median": 0.3153,
+      "p95": 0.5024,
+      "n": 700
+    },
+    "paired_overhead_normalization_ms": {
+      "median": 0.2786,
+      "p95": 0.396,
+      "n": 700
+    }
+  },
+  {
+    "experiment": "provider_processing",
+    "provider": "groq",
+    "arm": "direct",
+    "trial_count": 700,
+    "latency_ms": {
+      "median": 0.52495,
+      "p95": 0.911,
+      "n": 700
+    },
+    "fidelity": {
+      "count": 8400,
+      "n": 8400,
+      "value": 1.0
+    },
+    "compatible": {
+      "count": 700,
+      "n": 700,
+      "value": 1.0
+    },
+    "request_ms": {
+      "median": 0.2314,
+      "p95": 0.3901,
+      "n": 700
+    },
+    "normalization_ms": {
+      "median": 0.15894999999999998,
+      "p95": 0.2828,
+      "n": 700
+    }
+  },
+  {
+    "experiment": "provider_processing",
+    "provider": "groq",
+    "arm": "rosetta",
+    "trial_count": 700,
+    "latency_ms": {
+      "median": 1.0223499999999999,
+      "p95": 1.682,
+      "n": 700
+    },
+    "fidelity": {
+      "count": 8400,
+      "n": 8400,
+      "value": 1.0
+    },
+    "compatible": {
+      "count": 700,
+      "n": 700,
+      "value": 1.0
+    },
+    "request_ms": {
+      "median": 0.4583,
+      "p95": 0.7506,
+      "n": 700
+    },
+    "normalization_ms": {
+      "median": 0.41269999999999996,
+      "p95": 0.7074,
+      "n": 700
+    },
+    "paired_overhead_latency_ms": {
+      "median": 0.4544,
+      "p95": 0.9512000000000003,
+      "n": 700
+    },
+    "paired_overhead_request_ms": {
+      "median": 0.20734999999999998,
+      "p95": 0.4587,
+      "n": 700
+    },
+    "paired_overhead_normalization_ms": {
+      "median": 0.23010000000000003,
+      "p95": 0.4859,
+      "n": 700
+    }
+  },
+  {
+    "experiment": "task_routing",
+    "provider": null,
+    "arm": "fixed",
+    "trial_count": 10,
+    "latency_ms": {
+      "median": 0.02035,
+      "p95": 0.0512,
+      "n": 10
+    },
+    "correctness": {
+      "count": 8,
+      "n": 10,
+      "value": 0.8
+    }
+  },
+  {
+    "experiment": "task_routing",
+    "provider": null,
+    "arm": "task_based",
+    "trial_count": 10,
+    "latency_ms": {
+      "median": 0.01565,
+      "p95": 0.0418,
+      "n": 10
+    },
+    "correctness": {
+      "count": 10,
+      "n": 10,
+      "value": 1.0
+    }
+  },
+  {
+    "experiment": "evaluator",
+    "provider": null,
+    "arm": "disabled",
+    "trial_count": 14,
+    "latency_ms": {
+      "median": 0.0009,
+      "p95": 0.0015,
+      "n": 14
+    },
+    "detection": {
+      "count": 0,
+      "n": 9,
+      "value": 0.0
+    },
+    "false_acceptance": {
+      "count": 9,
+      "n": 9,
+      "value": 1.0
+    },
+    "false_rejection": {
+      "count": 0,
+      "n": 5,
+      "value": 0.0
+    },
+    "accepted_structured_validity": {
+      "count": 2,
+      "n": 8,
+      "value": 0.25
+    }
+  },
+  {
+    "experiment": "evaluator",
+    "provider": null,
+    "arm": "enabled",
+    "trial_count": 14,
+    "latency_ms": {
+      "median": 0.03955,
+      "p95": 0.7803,
+      "n": 14
+    },
+    "detection": {
+      "count": 9,
+      "n": 9,
+      "value": 1.0
+    },
+    "false_acceptance": {
+      "count": 0,
+      "n": 9,
+      "value": 0.0
+    },
+    "false_rejection": {
+      "count": 0,
+      "n": 5,
+      "value": 0.0
+    },
+    "accepted_structured_validity": {
+      "count": 2,
+      "n": 2,
+      "value": 1.0
+    }
+  },
+  {
+    "experiment": "fallback",
+    "provider": null,
+    "arm": "disabled",
+    "trial_count": 8,
+    "latency_ms": {
+      "median": 3.8112500000000002,
+      "p95": 305.9892,
+      "n": 8
+    },
+    "completion": {
+      "count": 1,
+      "n": 8,
+      "value": 0.125
+    },
+    "recovery": {
+      "count": 0,
+      "n": 7,
+      "value": 0.0
+    },
+    "recoverable_only": {
+      "count": 0,
+      "n": 5,
+      "value": 0.0
+    }
+  },
+  {
+    "experiment": "fallback",
+    "provider": null,
+    "arm": "enabled",
+    "trial_count": 8,
+    "latency_ms": {
+      "median": 102.774,
+      "p95": 111.9261,
+      "n": 8
+    },
+    "completion": {
+      "count": 6,
+      "n": 8,
+      "value": 0.75
+    },
+    "recovery": {
+      "count": 5,
+      "n": 7,
+      "value": 0.7142857142857143
+    },
+    "recoverable_only": {
+      "count": 5,
+      "n": 5,
+      "value": 1.0
+    }
+  },
+  {
+    "experiment": "performance_routing",
+    "provider": null,
+    "arm": "fixed",
+    "trial_count": 4,
+    "latency_ms": {
+      "median": 0.0208,
+      "p95": 0.032,
+      "n": 4
+    },
+    "correctness": {
+      "count": 2,
+      "n": 4,
+      "value": 0.5
+    },
+    "simulated_holdout_success": {
+      "count": 3,
+      "n": 4,
+      "value": 0.75
+    },
+    "simulated_mean_latency_ms": 10.25
+  },
+  {
+    "experiment": "performance_routing",
+    "provider": null,
+    "arm": "performance_aware",
+    "trial_count": 4,
+    "latency_ms": {
+      "median": 0.041749999999999995,
+      "p95": 0.0638,
+      "n": 4
+    },
+    "correctness": {
+      "count": 4,
+      "n": 4,
+      "value": 1.0
+    },
+    "simulated_holdout_success": {
+      "count": 4,
+      "n": 4,
+      "value": 1.0
+    },
+    "simulated_mean_latency_ms": 8.75
+  },
+  {
+    "experiment": "retrieval",
+    "provider": null,
+    "arm": "semantic",
+    "trial_count": 6,
+    "latency_ms": {
+      "median": 25.30545,
+      "p95": 30.0444,
+      "n": 6
+    },
+    "precision": 0.5833333333333334,
+    "recall": 1.0
+  },
+  {
+    "experiment": "retrieval",
+    "provider": null,
+    "arm": "hybrid",
+    "trial_count": 6,
+    "latency_ms": {
+      "median": 24.657,
+      "p95": 28.8206,
+      "n": 6
+    },
+    "precision": 0.5833333333333334,
+    "recall": 1.0
+  },
+  {
+    "experiment": "roadmap_validation",
+    "provider": null,
+    "arm": "validator",
+    "trial_count": 10,
+    "latency_ms": {
+      "median": 0.10865,
+      "p95": 0.9519,
+      "n": 10
+    },
+    "correctness": {
+      "count": 10,
+      "n": 10,
+      "value": 1.0
+    },
+    "valid_acceptance": {
+      "count": 2,
+      "n": 2,
+      "value": 1.0
+    },
+    "invalid_detection": {
+      "count": 8,
+      "n": 8,
+      "value": 1.0
+    }
+  },
+  {
+    "experiment": "roadmap_generation",
+    "provider": null,
+    "arm": "corrective_generation",
+    "trial_count": 2,
+    "latency_ms": {
+      "median": 1.53415,
+      "p95": 1.8356,
+      "n": 2
+    },
+    "structural_validity": {
+      "count": 2,
+      "n": 2,
+      "value": 1.0
+    },
+    "context": {
+      "count": 2,
+      "n": 2,
+      "value": 1.0
+    }
+  },
+  {
+    "experiment": "workflow",
+    "provider": null,
+    "arm": "planner",
+    "trial_count": 6,
+    "latency_ms": {
+      "median": 179.3166,
+      "p95": 301.9175,
+      "n": 6
+    },
+    "completion": {
+      "count": 4,
+      "n": 6,
+      "value": 0.6666666666666666
+    },
+    "expected_completion": {
+      "count": 4,
+      "n": 4,
+      "value": 1.0
+    },
+    "correct_outcome": {
+      "count": 6,
+      "n": 6,
+      "value": 1.0
+    }
+  }
+]

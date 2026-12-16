@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" viewBox="0 0 700 300" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">B. Semantic and hybrid retrieval tied</title>
+<desc id="figure-description">Phase 9C · macro-averages over six labeled queries and 12 synthetic passages</desc>
+<rect width="700" height="300" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="32" font-size="21" font-weight="700" fill="#172332" text-anchor="start">B. Semantic and hybrid retrieval tied</text>
+<text x="24" y="56" font-size="13" font-weight="400" fill="#485767" text-anchor="start">Phase 9C · macro-averages over six labeled queries and 12 synthetic passages</text>
+<line x1="213.00" y1="84.00" x2="213.00" y2="236.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="213.0" y="255" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0</text>
+<line x1="311.75" y1="84.00" x2="311.75" y2="236.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="311.75" y="255" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0.25</text>
+<line x1="410.50" y1="84.00" x2="410.50" y2="236.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="410.5" y="255" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0.5</text>
+<line x1="509.25" y1="84.00" x2="509.25" y2="236.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="509.25" y="255" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0.75</text>
+<line x1="608.00" y1="84.00" x2="608.00" y2="236.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="608.0" y="255" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">1</text>
+<line x1="213.00" y1="236.00" x2="608.00" y2="236.00" stroke="#172332" stroke-width="1"/>
+<text x="410.5" y="277" font-size="13" font-weight="400" fill="#172332" text-anchor="middle">Score (0–1)</text>
+<text x="24" y="126" font-size="14" font-weight="700" fill="#172332" text-anchor="start">Precision@2</text>
+<text x="124" y="115" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Semantic</text>
+<line x1="213.00" y1="111.00" x2="443.42" y2="111.00" stroke="#16628a" stroke-width="2"/>
+<circle cx="443.42" cy="111.00" r="4.6" fill="#16628a"/>
+<text x="453.4166666666667" y="115" font-size="12" font-weight="400" fill="#16628a" text-anchor="start">0.583</text>
+<text x="124" y="138" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Hybrid</text>
+<line x1="213.00" y1="134.00" x2="443.42" y2="134.00" stroke="#a94217" stroke-width="2"/>
+<rect x="439.42" y="130.00" width="8" height="8" fill="#a94217"/>
+<text x="453.4166666666667" y="138" font-size="12" font-weight="400" fill="#a94217" text-anchor="start">0.583</text>
+<text x="24" y="198" font-size="14" font-weight="700" fill="#172332" text-anchor="start">Recall@2</text>
+<text x="124" y="187" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Semantic</text>
+<line x1="213.00" y1="183.00" x2="608.00" y2="183.00" stroke="#16628a" stroke-width="2"/>
+<circle cx="608.00" cy="183.00" r="4.6" fill="#16628a"/>
+<text x="618.0" y="187" font-size="12" font-weight="400" fill="#16628a" text-anchor="start">1.000</text>
+<text x="124" y="210" font-size="13" font-weight="400" fill="#172332" text-anchor="start">Hybrid</text>
+<line x1="213.00" y1="206.00" x2="608.00" y2="206.00" stroke="#a94217" stroke-width="2"/>
+<rect x="604.00" y="202.00" width="8" height="8" fill="#a94217"/>
+<text x="618.0" y="210" font-size="12" font-weight="400" fill="#a94217" text-anchor="start">1.000</text>
+</g>
+</svg>

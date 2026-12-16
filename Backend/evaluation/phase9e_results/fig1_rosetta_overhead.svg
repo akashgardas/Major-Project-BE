@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="248" viewBox="0 0 700 248" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">A. Local Rosetta processing overhead</title>
+<desc id="figure-description">Phase 9C · 700 paired timings per adapter · mocked provider transports</desc>
+<rect width="700" height="248" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="32" font-size="21" font-weight="700" fill="#172332" text-anchor="start">A. Local Rosetta processing overhead</text>
+<text x="24" y="56" font-size="13" font-weight="400" fill="#485767" text-anchor="start">Phase 9C · 700 paired timings per adapter · mocked provider transports</text>
+<line x1="124.00" y1="82.00" x2="124.00" y2="183.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="124.0" y="202" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0</text>
+<line x1="246.75" y1="82.00" x2="246.75" y2="183.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="246.75" y="202" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0.25</text>
+<line x1="369.50" y1="82.00" x2="369.50" y2="183.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="369.5" y="202" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0.5</text>
+<line x1="492.25" y1="82.00" x2="492.25" y2="183.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="492.25" y="202" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">0.75</text>
+<line x1="615.00" y1="82.00" x2="615.00" y2="183.00" stroke="#ccd4de" stroke-width="1"/>
+<text x="615.0" y="202" font-size="12" font-weight="400" fill="#172332" text-anchor="middle">1</text>
+<line x1="124.00" y1="183.00" x2="615.00" y2="183.00" stroke="#172332" stroke-width="1"/>
+<text x="369.5" y="224" font-size="13" font-weight="400" fill="#172332" text-anchor="middle">Paired Rosetta minus direct time (ms)</text>
+<text x="24" y="113" font-size="14" font-weight="700" fill="#172332" text-anchor="start">Gemini</text>
+<circle cx="420.98" cy="108.00" r="4.6" fill="#16628a"/>
+<text x="429.9813500000001" y="113" font-size="12" font-weight="400" fill="#16628a" text-anchor="start">0.605</text>
+<rect x="579.58" y="104.00" width="8" height="8" fill="#a94217"/>
+<text x="592.576" y="113" font-size="12" font-weight="400" fill="#a94217" text-anchor="start">0.936</text>
+<text x="24" y="155" font-size="14" font-weight="700" fill="#172332" text-anchor="start">Groq</text>
+<circle cx="347.11" cy="150.00" r="4.6" fill="#16628a"/>
+<text x="356.1104" y="155" font-size="12" font-weight="400" fill="#16628a" text-anchor="start">0.454</text>
+<rect x="587.04" y="146.00" width="8" height="8" fill="#a94217"/>
+<text x="600.0392000000002" y="155" font-size="12" font-weight="400" fill="#a94217" text-anchor="start">0.951</text>
+<circle cx="475.00" cy="238.00" r="4.6" fill="#16628a"/>
+<text x="486" y="242" font-size="12" font-weight="400" fill="#172332" text-anchor="start">Median</text>
+<rect x="546.00" y="234.00" width="8" height="8" fill="#a94217"/>
+<text x="561" y="242" font-size="12" font-weight="400" fill="#172332" text-anchor="start">P95</text>
+</g>
+</svg>

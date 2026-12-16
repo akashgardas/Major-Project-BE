@@ -1,0 +1,407 @@
+{
+  "mode": "live",
+  "phase": "9D.1",
+  "started_utc": "2026-12-16T16:15:04.030918+00:00",
+  "models": {
+    "gemini": "gemini-3.5-flash-lite",
+    "groq": "openai/gpt-oss-20b"
+  },
+  "request_budget": 20,
+  "timeout_seconds": 30,
+  "dataset_sha256": "a7a1502f9d84c124241c990ff3351289ac4f54f11bdeb4f51f27e53025237010",
+  "trials": [
+    {
+      "case": "explain-fractions",
+      "task": "explanation",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 75,
+        "completion_tokens": 62,
+        "total_tokens": 137,
+        "reasoning_tokens": null
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "gemini-3.5-flash-lite",
+      "text": "Answer: 2\nExplanation: Multiplying the numerator and denominator by the same non-zero number scales the fraction while keeping the proportion identical. Since the denominator 2 was multiplied by 2 to get 4, multiplying the numerator 1 by 2 yields 2, keeping the overall value equal.",
+      "latency_ms": 1187.4104000162333,
+      "structural_valid": true,
+      "reference_match": true
+    },
+    {
+      "case": "explain-fractions",
+      "task": "explanation",
+      "provider": "groq",
+      "usage": {
+        "prompt_tokens": 146,
+        "completion_tokens": 280,
+        "total_tokens": 426,
+        "reasoning_tokens": 211
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "openai/gpt-oss-20b",
+      "text": "Answer: 2\nExplanation: Two fractions are equivalent when their numerators and denominators are multiplied or divided by the same nonzero number. In this case, multiplying 1/2 by 2/2 gives 2/4, showing both fractions represent the same part of a whole.",
+      "latency_ms": 1063.6158999986947,
+      "structural_valid": true,
+      "reference_match": true
+    },
+    {
+      "case": "mcq-area",
+      "task": "mcq",
+      "provider": "groq",
+      "usage": {
+        "prompt_tokens": 209,
+        "completion_tokens": 488,
+        "total_tokens": 697,
+        "reasoning_tokens": 406
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "openai/gpt-oss-20b",
+      "text": "{\"questions\":[{\"question_text\":\"What is the area in square centimeters of a rectangle measuring 3 cm by 4 cm?\",\"options\":[\"12\",\"9\",\"15\",\"20\"],\"correct_option\":0,\"explanation\":\"Area = length × width = 3 × 4 = 12.\",\"subtopic\":\"Area of rectangle\",\"difficulty\":\"easy\"}]}",
+      "latency_ms": 1100.7683999778237,
+      "structural_valid": true,
+      "reference_match": true
+    },
+    {
+      "case": "mcq-area",
+      "task": "mcq",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 112,
+        "completion_tokens": 140,
+        "total_tokens": 252,
+        "reasoning_tokens": null
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "gemini-3.5-flash-lite",
+      "text": "{\n  \"questions\": [\n    {\n      \"question_text\": \"What is the area in square centimeters of a rectangle measuring 3 cm by 4 cm?\",\n      \"options\": [\n        \"7\",\n        \"12\",\n        \"14\",\n        \"24\"\n      ],\n      \"correct_option\": 1,\n      \"explanation\": \"To find the area of a rectangle, multiply its length by its width (3 cm × 4 cm = 12 square centimeters).\",\n      \"subtopic\": \"Rectangle Area\",\n      \"difficulty\": \"easy\"\n    }\n  ]\n}",
+      "latency_ms": 2415.6035000050906,
+      "structural_valid": true,
+      "reference_match": true
+    },
+    {
+      "case": "roadmap-statistics",
+      "task": "roadmap",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 294,
+        "completion_tokens": 566,
+        "total_tokens": 860,
+        "reasoning_tokens": null
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "gemini-3.5-flash-lite",
+      "text": "{\n  \"nodes\": [\n    {\n      \"id\": \"descriptive_stats_stage\",\n      \"title\": \"Center and Spread Mastery\",\n      \"description\": \"A 14-day learning path focused on choosing the right measures of center and interpreting data spread.\",\n      \"kind\": \"stage\",\n      \"parent_id\": null,\n      \"learning_objectives\": [\n        \"Master center and spread for small datasets\"\n      ],\n      \"prerequisite_ids\": [],\n      \"required\": true,\n      \"order\": 1\n    },\n    {\n      \"id\": \"outliers_and_mean\",\n      \"title\": \"Outliers and the Mean\",\n      \"description\": \"Understand how extreme values disproportionately pull the arithmetic average.\",\n      \"kind\": \"topic\",\n      \"parent_id\": \"descriptive_stats_stage\",\n      \"learning_objectives\": [\n        \"Identify outliers in a dataset\",\n        \"Explain how outliers affect the mean\"\n      ],\n      \"prerequisite_ids\": [],\n      \"required\": true,\n      \"order\": 2\n    },\n    {\n      \"id\": \"mean_vs_median\",\n      \"title\": \"Choosing Mean vs Median\",\n      \"description\": \"Decide when to use the mean versus the median based on data skewness and outliers.\",\n      \"kind\": \"topic\",\n      \"parent_id\": \"descriptive_stats_stage\",\n      \"learning_objectives\": [\n        \"Compare the resilience of the median versus the mean\",\n        \"Select the appropriate center metric for skewed data\"\n      ],\n      \"prerequisite_ids\": [\n        \"outliers_and_mean\"\n      ],\n      \"required\": true,\n      \"order\": 3\n    },\n    {\n      \"id\": \"interpreting_spread\",\n      \"title\": \"Interpreting Dataset Spread\",\n      \"description\": \"Analyze variability and dispersion alongside measures of center.\",\n      \"kind\": \"topic\",\n      \"parent_id\": \"descriptive_stats_stage\",\n      \"learning_objectives\": [\n        \"Interpret range and spread in small datasets\",\n        \"Compare center and spread together for final conclusions\"\n      ],\n      \"prerequisite_ids\": [\n        \"mean_vs_median\"\n      ],\n      \"required\": true,\n      \"order\": 4\n    }\n  ],\n  \"entry_topic_ids\": [\n    \"outliers_and_mean\"\n  ]\n}",
+      "latency_ms": 2337.2577000118326,
+      "structural_valid": false,
+      "reference_match": null
+    },
+    {
+      "case": "roadmap-statistics",
+      "task": "roadmap",
+      "provider": "groq",
+      "usage": {
+        "prompt_tokens": 385,
+        "completion_tokens": 2121,
+        "total_tokens": 2506,
+        "reasoning_tokens": 1716
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "openai/gpt-oss-20b",
+      "text": "{\"nodes\":[{\"id\":\"stage1\",\"title\":\"Descriptive Statistics Overview\",\"description\":\"Introduce key concepts of center and spread in small datasets.\",\"kind\":\"stage\",\"parent_id\":null,\"learning_objectives\":[\"Understand basic measures of center\",\"Recognize importance of spread\",\"Set learning goals for the module\"],\"prerequisite_ids\":[],\"required\":true,\"order\":1},{\"id\":\"mean-median\",\"title\":\"Mean vs Median\",\"description\":\"Compare arithmetic mean and median as measures of center.\",\"kind\":\"topic\",\"parent_id\":\"stage1\",\"learning_objectives\":[\"Define mean and median\",\"Calculate mean and median\",\"Identify situations favoring each measure\"],\"prerequisite_ids\":[],\"required\":true,\"order\":2},{\"id\":\"outliers\",\"title\":\"Effect of Outliers\",\"description\":\"Analyze how outliers influence the mean and median.\",\"kind\":\"topic\",\"parent_id\":\"stage1\",\"learning_objectives\":[\"Explain impact of outliers on mean\",\"Explain impact of outliers on median\",\"Determine when to use robust measures\"],\"prerequisite_ids\":[\"mean-median\"],\"required\":true,\"order\":3},{\"id\":\"spread-measures\",\"title\":\"Spread Measures\",\"description\":\"Explore range, interquartile range, and standard deviation as spread indicators.\",\"kind\":\"topic\",\"parent_id\":\"stage1\",\"learning_objectives\":[\"Define range and IQR\",\"Calculate range and IQR\",\"Understand standard deviation basics\"],\"prerequisite_ids\":[],\"required\":false,\"order\":4},{\"id\":\"compare-center-spread\",\"title\":\"Comparing Center and Spread\",\"description\":\"Integrate center and spread concepts to analyze small datasets.\",\"kind\":\"topic\",\"parent_id\":\"stage1\",\"learning_objectives\":[\"Choose appropriate center measure\",\"Interpret spread in context\",\"Compare datasets using center and spread\"],\"prerequisite_ids\":[\"mean-median\",\"spread-measures\"],\"required\":false,\"order\":5}],\"entry_topic_ids\":[\"mean-median\",\"spread-measures\"]}",
+      "latency_ms": 2897.8700999869034,
+      "structural_valid": true,
+      "reference_match": null
+    },
+    {
+      "case": "explain-binary",
+      "task": "explanation",
+      "provider": "groq",
+      "usage": {
+        "prompt_tokens": 141,
+        "completion_tokens": 210,
+        "total_tokens": 351,
+        "reasoning_tokens": 98
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "openai/gpt-oss-20b",
+      "text": "Answer: 5\nExplanation: In binary, each position represents a power of 2. The leftmost bit is 2² (4), the middle is 2¹ (2), and the rightmost is 2⁰ (1). The number 101 has 1 in the 4's place, 0 in the 2's place, and 1 in the 1's place, so 1×4 + 0×2 + 1×1 = 5.",
+      "latency_ms": 457.9008000146132,
+      "structural_valid": true,
+      "reference_match": true
+    },
+    {
+      "case": "explain-binary",
+      "task": "explanation",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 72,
+        "completion_tokens": 101,
+        "total_tokens": 173,
+        "reasoning_tokens": null
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "gemini-3.5-flash-lite",
+      "text": "Answer: 5\nExplanation: The binary number 101 uses base-2 place values. From right to left, these represent 1 times 2 to the power of 0 (which is 1), plus 0 times 2 to the power of 1 (which is 0), plus 1 times 2 to the power of 2 (which is 4). Adding these values together (4 + 0 + 1) gives the decimal integer 5.",
+      "latency_ms": 941.8677999929059,
+      "structural_valid": true,
+      "reference_match": true
+    },
+    {
+      "case": "mcq-energy",
+      "task": "mcq",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 119,
+        "completion_tokens": 151,
+        "total_tokens": 270,
+        "reasoning_tokens": null
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "gemini-3.5-flash-lite",
+      "text": "{\n  \"questions\": [\n    {\n      \"question_text\": \"A constant-power 3 W lamp runs for 4 seconds. How much energy, in joules, does it use?\",\n      \"options\": [\n        \"7\",\n        \"12\",\n        \"48\",\n        \"0.75\"\n      ],\n      \"correct_option\": 1,\n      \"explanation\": \"Energy is calculated by multiplying power by time (E = P × t). Therefore, 3 W × 4 s = 12 J.\",\n      \"subtopic\": \"Energy and Power\",\n      \"difficulty\": \"easy\"\n    }\n  ]\n}",
+      "latency_ms": 1816.3012000150047,
+      "structural_valid": true,
+      "reference_match": true
+    },
+    {
+      "case": "mcq-energy",
+      "task": "mcq",
+      "provider": "groq",
+      "usage": {
+        "prompt_tokens": 215,
+        "completion_tokens": 666,
+        "total_tokens": 881,
+        "reasoning_tokens": 575
+      },
+      "outcome": "successful",
+      "status": "response",
+      "outbound_requests": 1,
+      "finish_reason": "stop",
+      "response_model": "openai/gpt-oss-20b",
+      "text": "{\"questions\":[{\"question_text\":\"A constant-power 3 W lamp runs for 4 seconds. How much energy, in joules, does it use?\",\"options\":[\"12\",\"8\",\"16\",\"20\"],\"correct_option\":0,\"explanation\":\"Energy equals power times time. 3 W * 4 s = 12 J.\",\"subtopic\":\"Energy and Power\",\"difficulty\":\"easy\"}]}",
+      "latency_ms": 1083.6118999868631,
+      "structural_valid": true,
+      "reference_match": true
+    },
+    {
+      "case": "roadmap-geometry",
+      "task": "roadmap",
+      "provider": "groq",
+      "usage": null,
+      "outcome": "failed",
+      "status": "provider_error",
+      "outbound_requests": 1,
+      "http_status": 400,
+      "error": "InvalidGenerationResponse",
+      "latency_ms": 3682.938900019508
+    },
+    {
+      "case": "roadmap-geometry",
+      "task": "roadmap",
+      "provider": "gemini",
+      "usage": null,
+      "outcome": "skipped",
+      "status": "run_stopped",
+      "outbound_requests": 0
+    },
+    {
+      "case": "explain-mean",
+      "task": "explanation",
+      "provider": "gemini",
+      "usage": null,
+      "outcome": "skipped",
+      "status": "run_stopped",
+      "outbound_requests": 0
+    },
+    {
+      "case": "explain-mean",
+      "task": "explanation",
+      "provider": "groq",
+      "usage": null,
+      "outcome": "skipped",
+      "status": "run_stopped",
+      "outbound_requests": 0
+    },
+    {
+      "case": "mcq-probability",
+      "task": "mcq",
+      "provider": "groq",
+      "usage": null,
+      "outcome": "skipped",
+      "status": "run_stopped",
+      "outbound_requests": 0
+    },
+    {
+      "case": "mcq-probability",
+      "task": "mcq",
+      "provider": "gemini",
+      "usage": null,
+      "outcome": "skipped",
+      "status": "run_stopped",
+      "outbound_requests": 0
+    },
+    {
+      "case": "roadmap-programming",
+      "task": "roadmap",
+      "provider": "gemini",
+      "usage": null,
+      "outcome": "skipped",
+      "status": "run_stopped",
+      "outbound_requests": 0
+    },
+    {
+      "case": "roadmap-programming",
+      "task": "roadmap",
+      "provider": "groq",
+      "usage": null,
+      "outcome": "skipped",
+      "status": "run_stopped",
+      "outbound_requests": 0
+    },
+    {
+      "case": "explain-speed",
+      "task": "explanation",
+      "provider": "groq",
+      "usage": null,
+      "outcome": "skipped",
+      "status": "run_stopped",
+      "outbound_requests": 0
+    },
+    {
+      "case": "explain-speed",
+      "task": "explanation",
+      "provider": "gemini",
+      "usage": null,
+      "outcome": "skipped",
+      "status": "run_stopped",
+      "outbound_requests": 0
+    }
+  ],
+  "stop_reason": "provider_error",
+  "provider_requests": 11,
+  "summary": {
+    "response_pairs": 5,
+    "paired_cases": [
+      "explain-fractions",
+      "mcq-area",
+      "roadmap-statistics",
+      "explain-binary",
+      "mcq-energy"
+    ],
+    "paired_total_token_samples": 5,
+    "providers": {
+      "gemini": {
+        "outcomes": {
+          "successful": 5,
+          "failed": 0,
+          "skipped": 5
+        },
+        "status_counts": {
+          "response": 5,
+          "run_stopped": 5
+        },
+        "paired": {
+          "responses": 5,
+          "median_latency_ms": 1816.3012000150047,
+          "structurally_valid": 4,
+          "reference_matches": 4,
+          "reference_samples": 4
+        },
+        "paired_by_task": {
+          "explanation": {
+            "responses": 2,
+            "median_latency_ms": 1064.6391000045696,
+            "structurally_valid": 2,
+            "reference_matches": 2,
+            "reference_samples": 2
+          },
+          "mcq": {
+            "responses": 2,
+            "median_latency_ms": 2115.9523500100477,
+            "structurally_valid": 2,
+            "reference_matches": 2,
+            "reference_samples": 2
+          },
+          "roadmap": {
+            "responses": 1,
+            "median_latency_ms": 2337.2577000118326,
+            "structurally_valid": 0,
+            "reference_matches": 0,
+            "reference_samples": 0
+          }
+        },
+        "paired_median_total_tokens": 252
+      },
+      "groq": {
+        "outcomes": {
+          "successful": 5,
+          "failed": 1,
+          "skipped": 4
+        },
+        "status_counts": {
+          "response": 5,
+          "provider_error": 1,
+          "run_stopped": 4
+        },
+        "paired": {
+          "responses": 5,
+          "median_latency_ms": 1083.6118999868631,
+          "structurally_valid": 5,
+          "reference_matches": 4,
+          "reference_samples": 4
+        },
+        "paired_by_task": {
+          "explanation": {
+            "responses": 2,
+            "median_latency_ms": 760.7583500066539,
+            "structurally_valid": 2,
+            "reference_matches": 2,
+            "reference_samples": 2
+          },
+          "mcq": {
+            "responses": 2,
+            "median_latency_ms": 1092.1901499823434,
+            "structurally_valid": 2,
+            "reference_matches": 2,
+            "reference_samples": 2
+          },
+          "roadmap": {
+            "responses": 1,
+            "median_latency_ms": 2897.8700999869034,
+            "structurally_valid": 1,
+            "reference_matches": 0,
+            "reference_samples": 0
+          }
+        },
+        "paired_median_total_tokens": 697
+      }
+    }
+  }
+}
