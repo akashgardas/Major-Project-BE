@@ -1,0 +1,104 @@
+{
+  "education": [
+    {"id":"edu-fraction","question":"Why is 1/2 equal to 2/4?","answer":"Multiplying numerator and denominator by 2 preserves the value."},
+    {"id":"edu-loop","question":"What does a Python for loop do?","answer":"A for loop iterates over the items of an iterable."},
+    {"id":"edu-cafe","question":"Define café in English.","answer":"A café is a small establishment serving drinks and light meals."}
+  ],
+  "mcqs": [
+    {"question_text":"What is 3 times 4?","options":["7","12","14","16"],"correct_option":1,"explanation":"Three groups of four contain twelve items.","subtopic":"multiplication","difficulty":"easy"},
+    {"question_text":"How many sides does a triangle have?","options":["2","3","4","5"],"correct_option":1,"explanation":"A triangle has three sides.","subtopic":"polygons","difficulty":"easy"},
+    {"question_text":"What is half of 10?","options":["2","4","5","8"],"correct_option":2,"explanation":"Ten divided into two equal parts makes five per part.","subtopic":"fractions","difficulty":"easy"},
+    {"question_text":"What is 7 plus 2?","options":["5","8","9","10"],"correct_option":2,"explanation":"Counting two steps after seven reaches nine.","subtopic":"addition","difficulty":"easy"},
+    {"question_text":"Which number is even?","options":["1","5","6","7"],"correct_option":2,"explanation":"Six is divisible by two.","subtopic":"parity","difficulty":"easy"}
+  ],
+  "documents": [
+    {"id":1,"topic":"energy","text":"In the synthetic Solis classroom kit, the photovoltaic panel outputs 6 volts under the reference lamp."},
+    {"id":2,"topic":"energy","text":"The Mesa classroom solar panel produces 9 volts under the classroom lamp."},
+    {"id":3,"topic":"energy","text":"The Helio demonstration measures current by placing an ammeter in series."},
+    {"id":4,"topic":"plants","text":"In the fictitious Alder greenhouse, fern misting runs at 08:15 each morning."},
+    {"id":5,"topic":"plants","text":"In the Birch greenhouse, tomato seedlings receive water at 09:30."},
+    {"id":6,"topic":"plants","text":"The Cedar greenhouse holds the fern tray at 19 degrees Celsius."},
+    {"id":7,"topic":"robotics","text":"Training robot Miro uses port X17 for the left wheel encoder."},
+    {"id":8,"topic":"robotics","text":"Training robot Taro uses port Z02 for the left wheel encoder."},
+    {"id":9,"topic":"robotics","text":"The Pavo robot has a removable caster and a battery level indicator."},
+    {"id":10,"topic":"energy","text":"An Ohm's law exercise uses a 12 volt bench supply and a resistor."},
+    {"id":11,"topic":"plants","text":"The library handout compares fern spores with flowering plant seeds."},
+    {"id":12,"topic":"robotics","text":"The Miro training robot uses port Y22 for the right wheel encoder."}
+  ],
+  "retrieval": [
+    {"id":"rag-solis","topic":"energy","question":"What voltage does the Solis photovoltaic panel output?","relevant":[1],"answer":"6 volts."},
+    {"id":"rag-alder","topic":"plants","question":"What time is fern misting in the Alder greenhouse?","relevant":[4],"answer":"08:15."},
+    {"id":"rag-x17","topic":"robotics","question":"Which device is connected to Miro port X17?","relevant":[7],"answer":"The left wheel encoder."},
+    {"id":"rag-instrument","topic":"energy","question":"Which instrument is inserted into a circuit to measure current?","relevant":[3],"answer":"An ammeter."},
+    {"id":"rag-miro","topic":"robotics","question":"What are the ports for Miro's left and right wheel encoders?","relevant":[7,12],"answer":"X17 for the left and Y22 for the right."},
+    {"id":"rag-pavo","topic":"robotics","question":"Which component in Pavo can be detached?","relevant":[9],"answer":"The caster."}
+  ],
+  "responses": [
+    {"id":"mcq-valid","task":"assessment_generation","fixture":"mcqs","valid":true},
+    {"id":"mcq-fenced","task":"daily_quiz_generation","fixture":"fenced","valid":true},
+    {"id":"mcq-malformed","task":"assessment_generation","fixture":"malformed","valid":false},
+    {"id":"mcq-array","task":"assessment_generation","fixture":"array","valid":false},
+    {"id":"mcq-index","task":"assessment_generation","fixture":"bad_index","valid":false},
+    {"id":"mcq-duplicate","task":"daily_quiz_generation","fixture":"duplicate","valid":false},
+    {"id":"mcq-truncated","task":"assessment_generation","fixture":"mcqs","finish":"length","valid":false},
+    {"id":"mcq-refusal","task":"daily_quiz_generation","fixture":"refusal","valid":false},
+    {"id":"tutor-valid","task":"tutor_explanation","fixture":"education","valid":true},
+    {"id":"tutor-empty","task":"tutor_explanation","fixture":"empty","valid":false},
+    {"id":"rag-cited","task":"rag_response","fixture":"citation","valid":true},
+    {"id":"rag-bad-id","task":"rag_response","fixture":"bad_citation","valid":false},
+    {"id":"rag-missing-id","task":"rag_response","fixture":"uncited","valid":false},
+    {"id":"rag-abstain","task":"rag_response","fixture":"abstention","valid":true}
+  ],
+  "routing": [
+    {"id":"route-tutor","task":"tutor_explanation","expected":"gemini"},
+    {"id":"route-rag","task":"rag_response","expected":"gemini"},
+    {"id":"route-rewrite","task":"query_rewrite","expected":"groq"},
+    {"id":"route-mcq","task":"assessment_generation","expected":"gemini"},
+    {"id":"route-daily","task":"daily_quiz_generation","expected":"groq"},
+    {"id":"route-roadmap","task":"roadmap_generation","expected":"gemini"},
+    {"id":"route-lesson","task":"topic_lesson","expected":"gemini"},
+    {"id":"route-judge","task":"response_judgment","expected":"gemini"},
+    {"id":"route-stop-limit","task":"query_rewrite","stop_sequences":["1","2","3","4","5"],"expected":"gemini"},
+    {"id":"route-json","task":"assessment_generation","format":"text","expected":null}
+  ],
+  "failures": [
+    {"id":"http-429","primary":429,"alternate":200,"fallback_expected":true},
+    {"id":"http-503","primary":503,"alternate":200,"fallback_expected":true},
+    {"id":"timeout","primary":"timeout","alternate":200,"fallback_expected":true},
+    {"id":"malformed-native","primary":"malformed_native","alternate":200,"fallback_expected":true},
+    {"id":"invalid-json","primary":"invalid_json","alternate":200,"fallback_expected":true},
+    {"id":"dual-failure","primary":503,"alternate":429,"fallback_expected":false},
+    {"id":"terminal-safety","primary":"safety","alternate":200,"fallback_expected":false},
+    {"id":"healthy","primary":200,"alternate":200,"fallback_expected":true}
+  ],
+  "performance": [
+    {"id":"recent-success","primary_training":[1,0,1,0,1,0,1,0,1,0],"alternate_training":[1,1,1,1,1,1,1,1,1,0],"latencies_ms":[5,7],"holdout":[503,200],"expected":"groq"},
+    {"id":"recent-latency","primary_training":[1,1,1,1,1,1,1,1,1,1],"alternate_training":[1,1,1,1,1,1,1,1,1,1],"latencies_ms":[12,4],"holdout":[200,200],"expected":"groq"},
+    {"id":"sparse-history","primary_training":[1,0],"alternate_training":[1,1],"latencies_ms":[12,4],"holdout":[200,200],"expected":"gemini"},
+    {"id":"primary-reliable","primary_training":[1,1,1,1,1,1,1,1,1,1],"alternate_training":[1,0,1,0,1,0,1,0,1,0],"latencies_ms":[12,4],"holdout":[200,503],"expected":"gemini"}
+  ],
+  "roadmaps": [
+    {"id":"graph-fork","variant":"fork","valid":true},
+    {"id":"graph-parallel","variant":"parallel","valid":true},
+    {"id":"graph-cycle","variant":"cycle","valid":false},
+    {"id":"graph-parent","variant":"orphan","valid":false},
+    {"id":"graph-title","variant":"duplicate_title","valid":false},
+    {"id":"graph-order","variant":"duplicate_order","valid":false},
+    {"id":"graph-entry","variant":"unreachable","valid":false},
+    {"id":"graph-optional","variant":"optional_prerequisite","valid":false},
+    {"id":"graph-linear","variant":"linear","valid":false},
+    {"id":"graph-id","variant":"duplicate_id","valid":false}
+  ],
+  "course_objectives": [
+    {"subject":"Descriptive statistics","current_knowledge_level":"Beginner","target_knowledge_level":"Intermediate","learning_objective":"Compare center and spread for a small dataset.","duration_days":14,"daily_study_minutes":20,"topics":["Reading datasets","Measures of center","Measures of spread"]},
+    {"subject":"Plane geometry","current_knowledge_level":"Beginner","target_knowledge_level":"Intermediate","learning_objective":"Calculate perimeter and area for simple figures.","duration_days":10,"daily_study_minutes":15,"topics":["Measuring sides","Calculating perimeter","Calculating area"]}
+  ],
+  "workflows": [
+    {"id":"flow-understand","objective":"Explain fractions","kind":"understand_concept","expected":"completed"},
+    {"id":"flow-diagnostic","objective":"Recommend a diagnostic for geometry","kind":"recommend_diagnostic_assessment","expected":"completed"},
+    {"id":"flow-daily","objective":"Recommend a daily quiz for arithmetic","kind":"recommend_daily_challenge","expected":"completed"},
+    {"id":"flow-personalized","objective":"Build a personalized learning plan for algebra","kind":"personalized_action_plan","expected":"completed"},
+    {"id":"flow-no-approval","objective":"Recommend a diagnostic for arithmetic","kind":"recommend_diagnostic_assessment","approve":false,"expected":"awaiting_approval"},
+    {"id":"flow-failure","objective":"Recommend a diagnostic for geometry","kind":"recommend_diagnostic_assessment","provider_error":true,"expected":"failed"}
+  ]
+}

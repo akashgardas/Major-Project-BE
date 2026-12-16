@@ -1,0 +1,12 @@
+[
+  {"id":"explain-fractions","task":"explanation","question":"Which numerator completes 1/2 = ?/4? Explain why equivalent fractions preserve the same value.","reference":2},
+  {"id":"mcq-area","task":"mcq","question":"What is the area in square centimeters of a rectangle measuring 3 cm by 4 cm?","reference":12},
+  {"id":"roadmap-statistics","task":"roadmap","profile":{"subject":"Descriptive statistics","current_level":"Understand arithmetic averages","target_level":"Compare center and spread in small datasets","objective":"Choose between mean and median and interpret spread","days":14,"minutes_per_day":20,"weak_concept":"Effect of outliers on the mean"}},
+  {"id":"explain-binary","task":"explanation","question":"What decimal integer does the binary number 101 represent? Explain using place value.","reference":5},
+  {"id":"mcq-energy","task":"mcq","question":"A constant-power 3 W lamp runs for 4 seconds. How much energy, in joules, does it use?","reference":12},
+  {"id":"roadmap-geometry","task":"roadmap","profile":{"subject":"Plane geometry","current_level":"Can count sides and measure length","target_level":"Solve basic perimeter and area problems","objective":"Choose and apply perimeter and area formulas","days":10,"minutes_per_day":15,"weak_concept":"Distinguishing length from square units"}},
+  {"id":"explain-mean","task":"explanation","question":"What is the arithmetic mean of 2, 4, and 9? Explain how it is calculated.","reference":5},
+  {"id":"mcq-probability","task":"mcq","question":"A bag contains exactly five balls, two red and three blue. How many equally likely single-ball outcomes are red?","reference":2},
+  {"id":"roadmap-programming","task":"roadmap","profile":{"subject":"Introductory Python programming","current_level":"Can use variables and arithmetic expressions","target_level":"Write small programs that process lists","objective":"Use loops and conditions to summarize lists","days":21,"minutes_per_day":15,"weak_concept":"Choosing what to update inside a loop"}},
+  {"id":"explain-speed","task":"explanation","question":"A toy car moves 12 meters in 4 seconds. What is its average speed in meters per second? Explain the calculation.","reference":3}
+]

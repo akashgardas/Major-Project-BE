@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="770" height="248" role="img">
+<title>Retrieval on six synthetic queries</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial, sans-serif" fill="#172d48">
+<text x="24" y="30" font-size="20" font-weight="bold">Retrieval on six synthetic queries</text>
+<text x="24" y="55" font-size="13">Macro-average with a shared MiniLM and FAISS index</text>
+<text x="24" y="89" font-size="14">Semantic precision@2</text>
+<rect x="332" y="72" width="186.66666666666669" height="24" fill="#256f81"/>
+<text x="526.6666666666667" y="89" font-size="14">58.33%</text>
+<text x="24" y="126" font-size="14">Semantic recall@2</text>
+<rect x="332" y="109" width="320.0" height="24" fill="#256f81"/>
+<text x="660.0" y="126" font-size="14">100.00%</text>
+<text x="24" y="163" font-size="14">Hybrid precision@2</text>
+<rect x="332" y="146" width="186.66666666666669" height="24" fill="#256f81"/>
+<text x="526.6666666666667" y="163" font-size="14">58.33%</text>
+<text x="24" y="200" font-size="14">Hybrid recall@2</text>
+<rect x="332" y="183" width="320.0" height="24" fill="#256f81"/>
+<text x="660.0" y="200" font-size="14">100.00%</text>
+</g></svg>
