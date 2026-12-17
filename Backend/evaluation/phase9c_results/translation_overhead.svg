@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="770" height="322" role="img">
+<title>Rosetta paired local overhead</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial, sans-serif" fill="#172d48">
+<text x="24" y="30" font-size="20" font-weight="bold">Rosetta paired local overhead</text>
+<text x="24" y="55" font-size="13">Median Rosetta minus direct processing time</text>
+<text x="24" y="89" font-size="14">Gemini request</text>
+<rect x="332" y="72" width="166.81160618335124" height="24" fill="#256f81"/>
+<text x="506.8116061833513" y="89" font-size="14">0.32 ms</text>
+<text x="24" y="126" font-size="14">Gemini normalization</text>
+<rect x="332" y="109" width="147.3952219558568" height="24" fill="#256f81"/>
+<text x="487.3952219558568" y="126" font-size="14">0.28 ms</text>
+<text x="24" y="163" font-size="14">Gemini total</text>
+<rect x="332" y="146" width="320.0" height="24" fill="#256f81"/>
+<text x="660.0" y="163" font-size="14">0.60 ms</text>
+<text x="24" y="200" font-size="14">Groq request</text>
+<rect x="332" y="183" width="109.69992560138874" height="24" fill="#256f81"/>
+<text x="449.6999256013887" y="200" font-size="14">0.21 ms</text>
+<text x="24" y="237" font-size="14">Groq normalization</text>
+<rect x="332" y="220" width="121.73596759527155" height="24" fill="#256f81"/>
+<text x="461.7359675952715" y="237" font-size="14">0.23 ms</text>
+<text x="24" y="274" font-size="14">Groq total</text>
+<rect x="332" y="257" width="240.40340580309166" height="24" fill="#256f81"/>
+<text x="580.4034058030917" y="274" font-size="14">0.45 ms</text>
+</g></svg>

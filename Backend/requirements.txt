@@ -1,0 +1,39 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+pydantic-settings
+python-jose[cryptography]
+pwdlib[argon2]
+argon2-cffi
+authlib
+httpx
+email-validator
+pytest
+tzdata; platform_system == "Windows"
+
+# LLM integration
+langchain
+langchain-core
+langchain-community
+google-genai>=3.8,<4
+llm-rosetta==0.14.0
+python-dotenv
+
+# Document processing
+pymupdf
+python-docx
+python-pptx
+openpyxl
+
+# Embeddings and retrieval
+langchain-huggingface
+langchain-text-splitters
+sentence-transformers
+torch
+numpy
+faiss-cpu
+rank-bm25
+
+# File uploads
+python-multipart
